@@ -11,6 +11,7 @@ class MemoryQuizStore:
     def __init__(self) -> None:
         self._lock = Lock()
         self.preferences: dict[str, dict] = {}
+        self.profiles: dict[str, dict] = {}
         self.sessions: dict[str, dict] = {}
         self.questions: dict[str, dict] = {}
         self.attempts: dict[str, dict] = {}
@@ -32,6 +33,7 @@ class MemoryQuizStore:
     def reset(self) -> None:
         with self._lock:
             self.preferences.clear()
+            self.profiles.clear()
             self.sessions.clear()
             self.questions.clear()
             self.attempts.clear()

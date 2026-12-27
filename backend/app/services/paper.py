@@ -8,7 +8,7 @@ from typing import Any
 from ..broker import Position
 from ..config import Settings, get_settings
 from ..db import paper as paper_db
-from ..db.client import user_client
+from ..db.client import require_local, user_client
 from ..db.memory_paper import PAPER, copy, nid
 from ..db.memory_quiz import STORE
 from ..errors import ApiError
@@ -38,7 +38,6 @@ from ..portfolio.paper_math import (
     starting_cash,
     stop_through,
 )
-from ..trading_calendar import next_trading_day
 from ..rag.context import build_news_context
 from ..schemas.ai import PaperAnalysisLLM
 from ..schemas.markets import Headline, Move
@@ -57,6 +56,8 @@ from ..schemas.portfolio import (
     PaperTicketResponse,
     PaperWhitelistItem,
 )
+from ..trading_calendar import next_trading_day
+from . import ai_usage
 
 NUMBER_CONCEPTS = ["risk-on-off", "priced-in", "discount-rates-equities", "real-yields"]
 NUMBER_RX = re.compile(
@@ -138,7 +139,8 @@ def _get_book(user_id: str, token: str | None, s: Settings) -> dict | None:
         return copy(PAPER.books.get(user_id))
     try:
         return paper_db.get_book(user_client(token), user_id)  # type: ignore[arg-type]
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         return copy(PAPER.books.get(user_id))
 
@@ -155,7 +157,8 @@ def _save_book(user_id: str, token: str | None, s: Settings, row: dict, insert: 
             db, row["id"], {"cash_usd": row["cash_usd"], "level": row.get("level")}
         )
         return saved
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         PAPER.books[user_id] = copy(row)
         PAPER.lots.setdefault(user_id, copy(PAPER.lots.get(user_id) or []))
@@ -168,7 +171,8 @@ def _lots(user_id: str, portfolio_id: str, token: str | None, s: Settings) -> li
         return copy(PAPER.lots.get(user_id) or [])
     try:
         return paper_db.list_lots(user_client(token), portfolio_id)  # type: ignore[arg-type]
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         return copy(PAPER.lots.get(user_id) or [])
 
@@ -186,7 +190,8 @@ def _replace_lots(user_id: str, token: str | None, s: Settings, portfolio_id: st
                 paper_db.delete_lot(db, old["id"])
         for row in lots:
             paper_db.upsert_lot(db, row)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         PAPER.lots[user_id] = copy(lots)
 
@@ -196,7 +201,8 @@ def _fills(user_id: str, token: str | None, s: Settings) -> list[dict]:
         return copy(PAPER.fills.get(user_id) or [])
     try:
         return paper_db.list_fills(user_client(token), user_id)  # type: ignore[arg-type]
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         return copy(PAPER.fills.get(user_id) or [])
 
@@ -207,7 +213,8 @@ def _add_fill(user_id: str, token: str | None, s: Settings, row: dict) -> dict:
         return copy(row)
     try:
         return paper_db.insert_fill(user_client(token), row)  # type: ignore[arg-type]
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         PAPER.fills.setdefault(user_id, []).insert(0, copy(row))
         return copy(row)
@@ -223,7 +230,8 @@ def _update_fill(user_id: str, token: str | None, s: Settings, fill_id: str, fie
         raise ApiError("not_found", "Fill not found", 404)
     try:
         return paper_db.update_fill(user_client(token), fill_id, fields)  # type: ignore[arg-type]
-    except Exception:
+    except Exception as e:
+        require_local(e)
         _FALLBACK.add(user_id)
         rows = PAPER.fills.get(user_id) or []
         for i, r in enumerate(rows):
@@ -542,6 +550,7 @@ async def analyse(user_id: str, token: str | None) -> PaperAnalysisResponse:
             ),
             model=s.xai_model_fast, prompt_version=analysis_prompt.PROMPT_VERSION,
         )
+        ai_usage.record(user_id, "paper.analysis", analysis_prompt.PROMPT_VERSION, result=raw)
         points = []
         for p in raw.value.points:
             fids = [i for i in p.fact_ids if i in fact_ids]

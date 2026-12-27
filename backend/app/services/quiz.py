@@ -6,7 +6,7 @@ from typing import Any
 
 from ..config import Settings, get_settings
 from ..db import quiz as quiz_db
-from ..db.client import service_client, user_client
+from ..db.client import require_local, service_client, user_client
 from ..db.memory_quiz import STORE, deep, new_id
 from ..errors import ApiError
 from ..learning.adaptive import ConceptState, recommend_concepts, select_targets
@@ -39,6 +39,7 @@ from ..schemas.quiz import (
     TopicOption,
     UpdatePreferencesRequest,
 )
+from . import ai_usage
 
 QUEUE_TARGET = 3  # unanswered (current + ready) capped at 3
 
@@ -239,7 +240,7 @@ def submit_answer(
     }
     _insert_attempt(user_id, token, s, pending)
 
-    feedback, observed, score = _grade(s, question, answer)
+    feedback, observed, score = _grade(s, user_id, question, answer)
     mastery_updates = _apply_mastery(user_id, token, s, question, observed, attempt_id)
 
     fb_dict = feedback.model_dump()
@@ -423,6 +424,7 @@ def _generate_batch(
         meta = concepts.get(t.concept_id or "", {})
         draft, generated_by, model = _draft_question(
             s,
+            user_id,
             format=t.format,
             level=level,
             difficulty=t.difficulty,
@@ -461,6 +463,7 @@ def _generate_batch(
 
 def _draft_question(
     s: Settings,
+    user_id: str,
     **kwargs,
 ) -> tuple[QuizQuestionLLM, str, str | None]:
     try:
@@ -473,6 +476,7 @@ def _draft_question(
             temperature=0.4,
             max_tokens=1200,
         )
+        ai_usage.record(user_id, "quiz.question", quiz_question.PROMPT_VERSION, result=result)
         draft = result.value
         # Soft-validate MCQ shape
         if draft.format == "mcq":
@@ -518,7 +522,7 @@ def _split_payload(s: Settings, question_id: str, draft: QuizQuestionLLM) -> tup
     return public, private
 
 
-def _grade(s: Settings, question: dict, answer: dict) -> tuple[AnswerFeedback, str, int]:
+def _grade(s: Settings, user_id: str, question: dict, answer: dict) -> tuple[AnswerFeedback, str, int]:
     fmt = question["format"]
     private = question.get("private_payload") or {}
     public = question.get("public_payload") or {}
@@ -583,6 +587,7 @@ def _grade(s: Settings, question: dict, answer: dict) -> tuple[AnswerFeedback, s
             temperature=0.2,
             max_tokens=900,
         )
+        ai_usage.record(user_id, "quiz.answer", quiz_eval.PROMPT_VERSION, result=result)
         ev = result.value
         return (
             AnswerFeedback(
@@ -800,7 +805,8 @@ def _get_prefs(user_id, token, s) -> dict | None:
         return deep(STORE.preferences.get(user_id))
     try:
         return quiz_db.get_preferences(db, user_id)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         return deep(STORE.preferences.get(user_id))
 
 
@@ -812,9 +818,8 @@ def _save_prefs(user_id, token, s, row: dict) -> None:
     try:
         quiz_db.upsert_preferences(db, user_id, row)
     except Exception as e:
+        require_local(e)
         STORE.preferences[user_id] = {**row, "user_id": user_id}
-        if not s.allow_tokenless:
-            raise ApiError("prefs_save_failed", str(e)[:200], 503, True) from e
 
 
 def _create_session(user_id, token, s, row: dict) -> None:
@@ -825,7 +830,8 @@ def _create_session(user_id, token, s, row: dict) -> None:
     try:
         created = quiz_db.create_session(db, row)
         row.update(created)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         STORE.sessions[row["id"]] = deep(row)
 
 
@@ -860,7 +866,8 @@ def _update_session(user_id, token, s, session_id: str, fields: dict) -> dict:
         return deep(STORE.sessions[session_id])
     try:
         return quiz_db.update_session(db, session_id, fields)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         if session_id in STORE.sessions:
             STORE.sessions[session_id] = {**STORE.sessions[session_id], **fields}
             return deep(STORE.sessions[session_id])
@@ -875,7 +882,8 @@ def _insert_questions(user_id, token, s, rows: list[dict]) -> None:
         return
     try:
         quiz_db.insert_questions(db, rows)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         for r in rows:
             STORE.questions[r["id"]] = deep(r)
 
@@ -887,7 +895,8 @@ def _update_question(user_id, token, s, question_id: str, fields: dict) -> dict:
         return deep(STORE.questions[question_id])
     try:
         return quiz_db.update_question(db, question_id, fields)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         if question_id in STORE.questions:
             STORE.questions[question_id] = {**STORE.questions[question_id], **fields}
             return deep(STORE.questions[question_id])
@@ -913,7 +922,8 @@ def _insert_attempt(user_id, token, s, row: dict) -> None:
         return
     try:
         quiz_db.insert_attempt(db, row)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         STORE.attempts[row["id"]] = deep(row)
 
 
@@ -924,7 +934,8 @@ def _update_attempt(user_id, token, s, attempt_id: str, fields: dict) -> None:
         return
     try:
         quiz_db.update_attempt(db, attempt_id, fields)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         if attempt_id in STORE.attempts:
             STORE.attempts[attempt_id] = {**STORE.attempts[attempt_id], **fields}
 
@@ -954,7 +965,8 @@ def _ready_depth(user_id, token, s, session_id: str) -> int:
         )
     try:
         return quiz_db.ready_count(db, session_id)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         return sum(
             1 for q in STORE.questions.values()
             if q["session_id"] == session_id and q["status"] in ("ready", "current")
@@ -968,7 +980,8 @@ def _next_seq(user_id, token, s, session_id: str) -> int:
         return (max(seqs) + 1) if seqs else 1
     try:
         return quiz_db.next_sequence(db, session_id)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         seqs = [q["sequence"] for q in STORE.questions.values() if q["session_id"] == session_id]
         return (max(seqs) + 1) if seqs else 1
 
@@ -993,7 +1006,8 @@ def _pop_next(user_id, token, s, session_id: str) -> dict | None:
         return deep(STORE.questions[q["id"]])
     try:
         return quiz_db.pop_current_or_next_ready(db, session_id)
-    except Exception:
+    except Exception as e:
+        require_local(e)
         return None
 
 
@@ -1005,7 +1019,8 @@ def _mastery_states(user_id, token, s) -> list[ConceptState]:
     else:
         try:
             rows = quiz_db.get_mastery_rows(db, user_id)
-        except Exception:
+        except Exception as e:
+            require_local(e)
             rows = [v for (uid, _), v in STORE.mastery.items() if uid == user_id]
     concepts = {c["id"]: c for c in _list_concepts(user_id, token, s)}
     out = []
@@ -1037,8 +1052,8 @@ def _get_mastery_row(user_id, token, s, concept_id: str) -> dict | None:
         for r in rows:
             if r["concept_id"] == concept_id:
                 return r
-    except Exception:
-        pass
+    except Exception as e:
+        require_local(e)
     return deep(STORE.mastery.get((user_id, concept_id)))
 
 
@@ -1053,8 +1068,8 @@ def _upsert_mastery(user_id, token, s, concept_id: str, fields: dict) -> None:
         return
     try:
         quiz_db.upsert_mastery(db, user_id, concept_id, fields)
-    except Exception:
-        pass
+    except Exception as e:
+        require_local(e)
 
 
 def _insert_mastery_event(user_id, token, s, row: dict) -> None:
@@ -1064,8 +1079,8 @@ def _insert_mastery_event(user_id, token, s, row: dict) -> None:
         return
     try:
         quiz_db.insert_mastery_event(db, row)
-    except Exception:
-        pass
+    except Exception as e:
+        require_local(e)
 
 
 def _recent_patterns(user_id, token, s) -> tuple[list[str], list[str]]:
@@ -1082,7 +1097,8 @@ def _recent_patterns(user_id, token, s) -> tuple[list[str], list[str]]:
     else:
         try:
             attempts = quiz_db.recent_attempts(db, user_id, limit=20)
-        except Exception:
+        except Exception as e:
+            require_local(e)
             attempts = sorted(
                 [a for a in STORE.attempts.values() if a["user_id"] == user_id],
                 key=lambda a: a.get("submitted_at") or "",
@@ -1113,7 +1129,8 @@ def _recent_attempt_views(user_id, token, s) -> list[RecentAttempt]:
     else:
         try:
             attempts = quiz_db.recent_attempts(db, user_id, limit=12)
-        except Exception:
+        except Exception as e:
+            require_local(e)
             attempts = []
     for a in attempts:
         q = _get_question(user_id, token, s, a["question_id"])

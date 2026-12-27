@@ -9,15 +9,22 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ThemedText } from '@/components/themed-text';
 import { Palette } from '@/constants/theme';
+import { getAccount, type Account } from '@/api/client';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { authConfigured, signOut } from '@/lib/auth';
 import { getPlan, type LearnerPlan } from '@/lib/learner';
 
 /** Level, demo teaching book, progress, interests, placement. Paper classroom is the Portfolio tab. */
 export default function ProfileScreen() {
   const router = useRouter();
   const [plan, setPlan] = useState<LearnerPlan | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
   useFocusEffect(
     useCallback(() => {
       getPlan().then(setPlan);
+      getAccount()
+        .then(setAccount)
+        .catch(() => setAccount(null));
     }, []),
   );
 
@@ -55,6 +62,16 @@ export default function ProfileScreen() {
           onPress={() => router.push('/placement')}
         />
       </TileGrid>
+
+      <SectionHeader title="Account" />
+      <Card>
+        {account ? (
+          <ThemedText type="small">
+            {account.plan.name} plan · {account.ai_calls_today} AI {account.ai_calls_today === 1 ? 'answer' : 'answers'} used today
+          </ThemedText>
+        ) : null}
+        {authConfigured ? <PrimaryButton label="Sign out" variant="secondary" onPress={() => void signOut()} /> : null}
+      </Card>
     </Screen>
   );
 }

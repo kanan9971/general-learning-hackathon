@@ -80,7 +80,10 @@ def get_user_id(
     else:
         raise ApiError("unauthorized", "Missing bearer token", 401)
     try:
-        return _decode(token, settings)["sub"]
+        claims = _decode(token, settings)
+        if claims.get("is_anonymous"):
+            raise ApiError("unauthorized", "Sign in with an email account", 401)
+        return claims["sub"]
     except ApiError:
         raise
     except (jwt.PyJWTError, KeyError):

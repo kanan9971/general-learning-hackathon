@@ -23,7 +23,7 @@ On approval, implementation starts by committing this plan to `docs/PLAN.md` and
 - Mobile: onboarding diagnostic → Quiz tab → Learn progress → live Lesson; UI primitives and palette
 
 ### ⚠️ Done but needs action
-- **Enable anonymous sign-ins** in Supabase (Authentication → Sign In / Providers). Currently disabled, so the app only works via the local dev bypass
+- **Turn on email accounts:** follow the launch checklist in README → Deployment
 - Set a real `QUIZ_HMAC_SECRET` (code default is a dev value)
 - Finance owner to review the 7 lessons (`reviewed: false`) and add more (target ≥15)
 

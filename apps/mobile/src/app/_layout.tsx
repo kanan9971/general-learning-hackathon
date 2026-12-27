@@ -6,12 +6,20 @@ import { useFonts } from 'expo-font';
 import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import { JetBrainsMono_500Medium } from '@expo-google-fonts/jetbrains-mono';
 
-import { ensureAnonymousSession } from '../lib/auth';
-import { isOnboarded } from '@/lib/learner';
+import { Card } from '@/components/Card';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { ThemedText } from '@/components/themed-text';
+import { authConfigured, signOut, watchSession } from '@/lib/auth';
+import { clearLearner, isOnboarded, syncFromAccount } from '@/lib/learner';
 import { Fonts, Palette } from '@/constants/theme';
 
 export default function RootLayout() {
-  const [ready, setReady] = useState(false);
+  // undefined = still checking, null = signed out, string = signed-in user id
+  const [userId, setUserId] = useState<string | null | undefined>(undefined);
+  const [recovery, setRecovery] = useState(false);
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [onboarded, setOnboarded] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     Fraunces_600SemiBold,
@@ -21,34 +29,94 @@ export default function RootLayout() {
   const segments = useSegments();
   const router = useRouter();
 
+  const signedOut = authConfigured && userId === null;
+  const ready = signedOut || (userId !== undefined && syncedFor === (userId ?? 'local'));
+
+  useEffect(
+    () =>
+      watchSession((session, isRecovery) => {
+        setUserId(session?.user.id ?? null);
+        if (isRecovery) setRecovery(true);
+      }),
+    [],
+  );
+
+  // Load the account onto this device once per sign-in; forget it on sign-out.
   useEffect(() => {
+    if (userId === undefined) return;
+    let live = true;
     (async () => {
-      // Silent anonymous auth for RLS-backed quiz progress (no login UI).
-      await ensureAnonymousSession().catch(() => null);
-      const v = await isOnboarded();
-      setOnboarded(v);
-      setReady(true);
+      if (signedOut) {
+        await clearLearner();
+        if (live) {
+          setSyncedFor(null);
+          setOnboarded(false);
+        }
+        return;
+      }
+      try {
+        if (userId) await syncFromAccount();
+        const v = await isOnboarded();
+        if (!live) return;
+        setOnboarded(v);
+        setSyncError(null);
+        setSyncedFor(userId ?? 'local');
+      } catch (e) {
+        if (live) setSyncError(e instanceof Error ? e.message : 'Could not load your account');
+      }
     })();
-  }, []);
+    return () => {
+      live = false;
+    };
+  }, [userId, signedOut, attempt]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || signedOut) return;
     isOnboarded().then(setOnboarded);
-  }, [ready, segments]);
+  }, [ready, signedOut, segments]);
 
   useEffect(() => {
     if (!ready) return;
     const segs = segments as string[];
+    const inAuth = segs[0] === 'auth';
+    if (signedOut) {
+      if (!inAuth) router.replace('/auth');
+      return;
+    }
+    if (recovery) {
+      if (!(inAuth && segs[1] === 'reset')) router.replace('/auth/reset');
+      else setRecovery(false);
+      return;
+    }
+    if (inAuth && segs[1] === 'reset') return;
     const inOnboarding = segs[0] === 'onboarding';
     if (!onboarded && !inOnboarding) {
       router.replace('/onboarding');
-    } else if (onboarded && inOnboarding) {
-      const step = segs[1];
-      if (!step || step === 'index') {
-        router.replace('/(tabs)');
-      }
+    } else if (onboarded && (inAuth || (inOnboarding && (!segs[1] || segs[1] === 'index')))) {
+      router.replace('/(tabs)');
     }
-  }, [ready, onboarded, segments, router]);
+  }, [ready, signedOut, recovery, onboarded, segments, router]);
+
+  if (syncError && !ready) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', padding: 24, backgroundColor: Palette.pageBackground }}>
+        <Card tone="error">
+          <ThemedText type="smallBold">Couldn&apos;t load your account</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            {syncError}
+          </ThemedText>
+          <PrimaryButton
+            label="Try again"
+            onPress={() => {
+              setSyncError(null);
+              setAttempt((n) => n + 1);
+            }}
+          />
+          <PrimaryButton label="Sign out" variant="ghost" onPress={() => void signOut()} />
+        </Card>
+      </View>
+    );
+  }
 
   if (!ready || (!fontsLoaded && !fontError)) {
     return (
@@ -79,6 +147,8 @@ export default function RootLayout() {
           headerBackButtonDisplayMode: 'minimal',
         }}
       >
+        <Stack.Screen name="auth/index" />
+        <Stack.Screen name="auth/reset" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="event/[id]" options={{ headerShown: true, title: 'Case study' }} />

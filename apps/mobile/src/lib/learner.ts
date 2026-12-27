@@ -1,5 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { getAccount, updateProfile } from '@/api/client';
+import { cacheInterests, clearInterests } from '@/lib/interests';
+
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 
 export type LearnerPlan = {
@@ -36,9 +39,42 @@ export async function getPlan(): Promise<LearnerPlan | null> {
   }
 }
 
+/** Saves to the account first (so a failure is visible), then to this device. */
 export async function savePlan(plan: LearnerPlan): Promise<void> {
+  await updateProfile({
+    placement: {
+      level: plan.level,
+      focus_concept_ids: plan.focusConceptIds,
+      percent: plan.percentCorrect,
+      answered_at: plan.answeredAt,
+    },
+  });
+  await cachePlan(plan);
+}
+
+async function cachePlan(plan: LearnerPlan): Promise<void> {
   await AsyncStorage.setItem(KEYS.plan, JSON.stringify(plan));
   await setOnboarded(true);
+}
+
+/** The account is the source of truth: load it onto this device after sign-in. */
+export async function syncFromAccount(): Promise<void> {
+  const { profile } = await getAccount();
+  await clearLearner();
+  if (profile.placement) {
+    await cachePlan({
+      level: profile.placement.level,
+      focusConceptIds: profile.placement.focus_concept_ids,
+      percentCorrect: profile.placement.percent,
+      answeredAt: profile.placement.answered_at,
+    });
+  }
+  if (profile.interests) await cacheInterests(profile.interests);
+}
+
+/** Forget this learner on this device, so the next person to sign in here starts clean. */
+export async function clearLearner(): Promise<void> {
+  await Promise.all([...Object.values(KEYS).map((k) => AsyncStorage.removeItem(k)), clearInterests()]);
 }
 
 export async function getMastery(): Promise<MasteryMap> {

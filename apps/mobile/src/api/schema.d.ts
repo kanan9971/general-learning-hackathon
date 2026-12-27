@@ -21,6 +21,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Account */
+        get: operations["get_account_v1_account_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Profile
+         * @description Partial update: send only what changed.
+         */
+        put: operations["update_profile_v1_account_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/tutor/lesson": {
         parameters: {
             query?: never;
@@ -520,6 +557,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Account */
+        Account: {
+            profile: components["schemas"]["Profile"];
+            plan: components["schemas"]["Plan"];
+            /** Ai Calls Today */
+            ai_calls_today: number;
+        };
         /**
          * AnalysisBrief
          * @description The evidence pool the analyst note is written from (and graded against).
@@ -1030,6 +1074,13 @@ export interface components {
             title: string;
             /** Tagline */
             tagline: string;
+        };
+        /** Interests */
+        Interests: {
+            /** Sections */
+            sections?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk")[];
+            /** Watch */
+            watch?: string[];
         };
         /** KbSearchRequest */
         KbSearchRequest: {
@@ -1913,6 +1964,20 @@ export interface components {
             /** Section Id */
             section_id?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
         };
+        /** Placement */
+        Placement: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Focus Concept Ids */
+            focus_concept_ids?: string[];
+            /** Percent */
+            percent: number;
+            /** Answered At */
+            answered_at: string;
+        };
         /** PlacementAnswered */
         PlacementAnswered: {
             /** Question Id */
@@ -1963,6 +2028,23 @@ export interface components {
             /** Difficulty */
             difficulty: number;
         };
+        /** Plan */
+        Plan: {
+            /**
+             * Id
+             * @default free
+             */
+            id: string;
+            /**
+             * Name
+             * @default Free
+             */
+            name: string;
+            /** Ai Limits */
+            ai_limits?: {
+                [key: string]: number;
+            };
+        };
         /** Primer */
         Primer: {
             /** Title */
@@ -1971,6 +2053,22 @@ export interface components {
             intro: string;
             /** Steps */
             steps: components["schemas"]["GuideStep"][];
+        };
+        /** Profile */
+        Profile: {
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /**
+             * Onboarded
+             * @default false
+             */
+            onboarded: boolean;
+            placement?: components["schemas"]["Placement"] | null;
+            interests?: components["schemas"]["Interests"] | null;
         };
         /** PromptScore */
         PromptScore: {
@@ -2439,6 +2537,11 @@ export interface components {
             /** Level */
             level?: ("beginner" | "intermediate" | "advanced") | null;
         };
+        /** UpdateProfileRequest */
+        UpdateProfileRequest: {
+            placement?: components["schemas"]["Placement"] | null;
+            interests?: components["schemas"]["Interests"] | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -2490,6 +2593,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    get_account_v1_account_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_profile_v1_account_profile_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
