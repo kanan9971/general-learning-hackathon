@@ -36,7 +36,6 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ThemedText } from '@/components/themed-text';
 import { Elevation, OnDark, Palette, Radius } from '@/constants/theme';
-import { localToday } from '@/lib/daily';
 import { asOfLabel, signed } from '@/lib/format';
 import { getInterests } from '@/lib/interests';
 import { conceptLabel, getPlan, savePlan } from '@/lib/learner';
@@ -216,7 +215,7 @@ export function MarketLab({
       answeredAt: new Date().toISOString(),
     });
     await updateQuizPreferences({ level }).catch(() => null);
-    await restartDailyCycle(level, localToday()).catch(() => null);
+    await restartDailyCycle(level).catch(() => null);
     router.replace(onboarding ? '/onboarding/plan' : '/(tabs)/learn');
   };
 
@@ -253,7 +252,6 @@ export function MarketLab({
             ? () =>
                 void completeDailyTask('practice', {
                   level,
-                  today: localToday(),
                   answered: results.length,
                   correct: results.filter((r) => r.fb.observed === 'correct').length,
                 }).catch(() => null)

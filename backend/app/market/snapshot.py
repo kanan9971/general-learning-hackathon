@@ -2,6 +2,7 @@
 DATA_MODE=demo skips the network entirely (CLAUDE.md rule 8)."""
 import json
 import time
+from datetime import date
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,8 +30,8 @@ class Snapshot:
         return max((m.as_of for m in self.moves), default=None)
 
 
-_last_good: dict[str, Move] = {}  # symbol -> most recent live move (survives provider outages)
-_recent: dict[tuple[str, ...], tuple[float, Snapshot]] = {}
+_last_good: dict[tuple[str, date | None], Move] = {}  # (symbol, session) -> most recent live move (survives provider outages)
+_recent: dict[tuple[tuple[str, ...], date | None], tuple[float, Snapshot]] = {}
 
 
 def load_golden() -> dict:
@@ -50,18 +51,18 @@ def _status(got: int, wanted: int) -> ProviderStatus:
     return "ok" if got == wanted else "partial" if got else "failed"
 
 
-async def fetch_live(symbols: list[str]) -> tuple[dict[str, Move], ProviderStatus, ProviderStatus]:
+async def fetch_live(symbols: list[str], session: date | None = None) -> tuple[dict[str, Move], ProviderStatus, ProviderStatus]:
     s = get_settings()
     known = by_symbol()
     insts = [instrument_for(sym, known) for sym in symbols]
     yahoo_syms = [i.symbol for i in insts if i.source == "yahoo"]
     treasury_syms = [i.symbol for i in insts if i.source == "treasury"]
 
-    quotes = await yahoo.fetch_quotes(yahoo_syms, s.yahoo_user_agent) if yahoo_syms else {}
+    quotes = await yahoo.fetch_quotes(yahoo_syms, s.yahoo_user_agent, session) if yahoo_syms else {}
     missing = [x for x in yahoo_syms if x not in quotes]
     if missing:  # direct endpoint throttled (429) -> yfinance library, when installed
-        quotes.update(await yfinance_provider.fetch_quotes(missing))
-    curve = await treasury.fetch_curve(s.yahoo_user_agent) if treasury_syms else {}
+        quotes.update(await yfinance_provider.fetch_quotes(missing, session))
+    curve = await treasury.fetch_curve(s.yahoo_user_agent, session) if treasury_syms else {}
     quotes.update({k: v for k, v in curve.items() if k in treasury_syms})
 
     moves = {sym: to_move(q, instrument_for(sym, known)) for sym, q in quotes.items()}
@@ -70,7 +71,8 @@ async def fetch_live(symbols: list[str]) -> tuple[dict[str, Move], ProviderStatu
     return moves, prices, tsy
 
 
-async def get_snapshot(symbols: list[str]) -> Snapshot:
+async def get_snapshot(symbols: list[str], session: date | None = None) -> Snapshot:
+    """Latest prices, or prices as of `session`'s close when given (later bars are ignored)."""
     key = tuple(sorted(set(symbols)))
     mode = get_settings().data_mode
     golden = golden_moves()
@@ -79,7 +81,7 @@ async def get_snapshot(symbols: list[str]) -> Snapshot:
         moves = [golden[s] for s in key if s in golden]
         return Snapshot(ranking.rank(moves), "demo", "skipped", "skipped")
 
-    hit = _recent.get(key)
+    hit = _recent.get((key, session))
     if hit:
         age = time.time() - hit[0]
         complete = hit[1].prices == "ok" and hit[1].treasury in ("ok", "skipped")
@@ -90,19 +92,19 @@ async def get_snapshot(symbols: list[str]) -> Snapshot:
     prices: ProviderStatus = "skipped"
     tsy: ProviderStatus = "skipped"
     if mode == "live":
-        live, prices, tsy = await fetch_live(list(key))
-        _last_good.update(live)
+        live, prices, tsy = await fetch_live(list(key), session)
+        _last_good.update({(sym, session): m for sym, m in live.items()})
 
     moves, used_cache = [], False
     for sym in key:
         if sym in live:
             moves.append(live[sym])
-        elif sym in _last_good:
-            moves.append(_last_good[sym])
+        elif (sym, session) in _last_good:
+            moves.append(_last_good[(sym, session)])
             used_cache = True
         elif sym in golden:
             moves.append(golden[sym])
     data_mode = "live" if live else "cache" if used_cache else "demo"
     snap = Snapshot(ranking.rank(moves), data_mode, prices, tsy)
-    _recent[key] = (time.time(), snap)
+    _recent[(key, session)] = (time.time(), snap)
     return snap

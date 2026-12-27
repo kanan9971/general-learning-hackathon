@@ -60,7 +60,7 @@ class WeekSummary(BaseModel):
 
 
 class DailyToday(BaseModel):
-    date: str
+    date: str  # the US session being studied, or the calendar date on a recap day
     weekday: str
     is_market_day: bool
     theme: str
@@ -81,6 +81,7 @@ class DailyToday(BaseModel):
     cycle_complete: bool
     as_of: str | None
     data_mode: DataMode
+    pass_score: int  # analyst note pass mark at this level
     top_moves: list[Move]
     analysis: AnalysisBrief | None = None
     week: WeekSummary | None = None  # set on weekends for the recap
@@ -111,6 +112,7 @@ class PromptScore(BaseModel):
 class AnalysisFeedback(BaseModel):
     score: int
     observed: Literal["correct", "partial", "incorrect"]
+    pass_score: int  # by level
     passed: bool  # counts toward today's goal
     prompt_scores: list[PromptScore]
     strengths: list[str]

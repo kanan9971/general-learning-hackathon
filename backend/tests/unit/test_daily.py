@@ -187,3 +187,21 @@ def test_restart_creates_a_fresh_cycle_and_keeps_history(client, monkeypatch):
     _full_day(client, "2026-09-14", monkeypatch)
     cyc = client.post("/v1/daily/cycle/restart", params={"today": "2026-09-15", "level": "beginner"}).json()
     assert cyc["completed_days"] == 0 and cyc["started_on"] == "2026-09-15" and cyc["best_streak"] >= 1
+
+
+def test_a_us_holiday_neither_breaks_a_streak_nor_counts_as_a_market_day():
+    met = {date(2026, 11, 25), date(2026, 11, 27)}  # Thanksgiving in between
+    assert cy.streaks(met, date(2026, 11, 27))[0] == 2 and not cy.is_market_day(date(2026, 11, 26))
+    assert cy.adherence(date(2026, 11, 25), date(2026, 11, 28), 2) == ("on_track", 0)
+
+
+@pytest.mark.parametrize("level,passes", [("beginner", True), ("intermediate", False), ("advanced", False)])
+def test_the_pass_mark_rises_with_level(client, monkeypatch, level, passes):
+    _llm(monkeypatch, (2, 2, 2, 2, 3))  # 55
+    fb = client.post("/v1/daily/analysis", json={"today": "2026-09-14", "level": level, "answers": NOTE}).json()
+    assert fb["score"] == 55 and fb["passed"] is passes and fb["pass_score"] == cy.PASS_SCORES[level]
+
+
+def test_a_deployment_ignores_a_client_supplied_date(monkeypatch):
+    monkeypatch.setattr(daily_service, "get_settings", lambda: Settings(vercel="1"))
+    assert daily_service._today("2020-01-06") == daily_service._today(None)

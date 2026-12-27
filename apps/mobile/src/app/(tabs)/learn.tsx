@@ -16,7 +16,7 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ThemedText } from '@/components/themed-text';
 import { Elevation, Fonts, OnDark, Palette, Radius } from '@/constants/theme';
-import { localToday, useCycle } from '@/lib/daily';
+import { useCycle } from '@/lib/daily';
 import { openNode, testOut, useRoadmap } from '@/lib/useRoadmap';
 import { restartDailyCycle } from '@/api/client';
 
@@ -48,7 +48,7 @@ export default function LearnRoadmap() {
     : null;
 
   const restart = async () => {
-    await restartDailyCycle(roadmap?.level, localToday()).catch(() => null);
+    await restartDailyCycle(roadmap?.level).catch(() => null);
     void reloadCycle();
   };
 

@@ -23,7 +23,7 @@ import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, Palette, Radius } from '@/constants/theme';
-import { localToday, useDaily } from '@/lib/daily';
+import { useDaily } from '@/lib/daily';
 import { conceptLabel, getPlan } from '@/lib/learner';
 import { useMarketsFeed } from '@/lib/useMarketsFeed';
 
@@ -161,7 +161,7 @@ function Brief({ today, level, setToday, back, done, result }: P) {
             label={busy ? 'Saving…' : 'Lock in my read'}
             disabled={call.trim().length < 20}
             loading={busy}
-            onPress={() => void run(() => completeDailyTask('brief', { level, today: localToday(), call }))}
+            onPress={() => void run(() => completeDailyTask('brief', { level, call }))}
           />
         </>
       )}
@@ -176,7 +176,7 @@ function Focus({ today, level, setToday, back, done }: P) {
   const { busy, err, run } = useSubmit(setToday);
   const section = feed?.sections.find((s) => s.id === today.focus_section_id);
   const g = section?.guide;
-  const complete = () => void run(() => completeDailyTask('focus', { level, today: localToday() }));
+  const complete = () => void run(() => completeDailyTask('focus', { level }));
   return (
     <>
       <Card tone="info">
@@ -247,7 +247,7 @@ function Analysis({ today, level, setToday, back, done, result }: P) {
     setBusy(true);
     setErr(null);
     try {
-      const res = await submitDailyAnalysis({ level, today: localToday(), answers });
+      const res = await submitDailyAnalysis({ level, answers });
       setFb(res);
       setToday(res.today);
     } catch (e) {
@@ -271,7 +271,7 @@ function Analysis({ today, level, setToday, back, done, result }: P) {
               ? 'The AI grader was unavailable, so this counts for effort only.'
               : fb.passed
                 ? 'This counts toward today’s goal.'
-                : 'Revise the weak parts and resubmit; it counts once it reaches 45.'}
+                : `Revise the weak parts and resubmit; it counts once it reaches ${fb.pass_score}.`}
           </ThemedText>
         </Card>
         <SectionHeader title="By prompt" first />
@@ -432,14 +432,14 @@ function Review({ today, level, setToday, back, done, result }: P) {
         <>
           <Input value={watch} onChange={setWatch} placeholder="One thing you will watch next: a data release, a level, a headline…" />
           <Err text={err} />
-          <PrimaryButton label={busy ? 'Saving…' : 'Save and finish'} disabled={watch.trim().length < 5} loading={busy} onPress={() => void run(() => completeDailyTask('review', { level, today: localToday(), watch }))} />
+          <PrimaryButton label={busy ? 'Saving…' : 'Save and finish'} disabled={watch.trim().length < 5} loading={busy} onPress={() => void run(() => completeDailyTask('review', { level, watch }))} />
         </>
       )}
     </>
   );
 }
 
-// ---- Weekend: look back at the week ----
+// ---- Recap day: look back at the week ----
 function Recap({ today, level, setToday, back, done }: P) {
   const { busy, err, run } = useSubmit(setToday);
   const w = today.week;
@@ -465,7 +465,7 @@ function Recap({ today, level, setToday, back, done }: P) {
         </ThemedText>
       </Card>
       <Err text={err} />
-      {done ? <Done text="Recap done" back={back} /> : <PrimaryButton label={busy ? 'Saving…' : 'Mark recap done'} icon="checkmark" loading={busy} onPress={() => void run(() => completeDailyTask('recap', { level, today: localToday() }))} />}
+      {done ? <Done text="Recap done" back={back} /> : <PrimaryButton label={busy ? 'Saving…' : 'Mark recap done'} icon="checkmark" loading={busy} onPress={() => void run(() => completeDailyTask('recap', { level }))} />}
     </>
   );
 }

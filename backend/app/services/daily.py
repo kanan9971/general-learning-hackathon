@@ -4,7 +4,6 @@ goal days *completed*, so missed days stretch the cycle instead of resetting it.
 import asyncio
 import uuid
 from datetime import date, datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 from ..config import get_settings
 from ..db import daily as daily_db
@@ -23,13 +22,12 @@ from ..schemas.daily import (
     DailyToday, NotePrompt, PhaseInfo, PhaseTopic, PromptScore, WeekSummary,
 )
 from ..schemas.markets import Headline, MarketsFeed, Move
+from ..trading_calendar import last_trading_day, study_day
 from . import markets as markets_service
 from . import quiz as quiz_service
 from . import roadmap as roadmap_service
 
-NY = ZoneInfo("America/New_York")
 HISTORY_DAYS = 120
-PASS_SCORE = 45
 NOTE_PROMPTS = [
     NotePrompt(id="moved", title="What moved?", hint="Name the biggest move and its direction, using today's numbers."),
     NotePrompt(id="evidence", title="What's the evidence?", hint="Cite the data and headlines. Keep fact and interpretation apart."),
@@ -40,12 +38,14 @@ NOTE_PROMPTS = [
 
 
 def _today(raw: str | None) -> date:
-    if raw:
+    """The study day comes from the exchange calendar, never from the phone's clock. The override is
+    ignored in deployments, so nobody can backfill a streak."""
+    if raw and not get_settings().vercel:
         try:
             return date.fromisoformat(raw)
         except ValueError as e:
             raise ApiError("invalid_request", "today must be YYYY-MM-DD", 422) from e
-    return datetime.now(NY).date()
+    return study_day(datetime.now(timezone.utc))
 
 
 # ---------- persistence: memory always, Supabase best-effort when configured ----------
@@ -150,7 +150,7 @@ class _Ctx:
         tasks = cy.build_tasks(market, self.titles.get(focus, focus))
         row = {"id": str(uuid.uuid4()), "user_id": self.user_id, "cycle_id": self.cycle["id"],
                "session_date": self.today.isoformat(), "is_market_day": market, "phase_index": p_idx,
-               "day_in_phase": day_in, "focus_node_id": focus, "theme": cy.THEMES[self.today.weekday()],
+               "day_in_phase": day_in, "focus_node_id": focus, "theme": cy.theme_for(self.today),
                "tasks": [t.model_dump() for t in tasks], "minutes_planned": sum(t.minutes for t in tasks),
                "minutes_done": 0, "goal_met": False, "created_at": datetime.now(timezone.utc).isoformat(),
                "completed_at": None}
@@ -192,8 +192,9 @@ def analysis_brief(feed: MarketsFeed) -> AnalysisBrief | None:
 
 
 def _week_summary(ctx: _Ctx) -> WeekSummary:
-    monday = ctx.today - timedelta(days=ctx.today.weekday())
-    days = [d for d in (monday + timedelta(days=i) for i in range(7)) if d <= ctx.today]
+    latest = last_trading_day(ctx.today)  # on a holiday Monday, recap the week that just ended
+    monday = latest - timedelta(days=latest.weekday())
+    days = [d for d in (monday + timedelta(days=i) for i in range(7)) if d <= latest]
     rows = [ctx.sessions[d] for d in days if d in ctx.sessions]
     scores = [t["result"]["score"] for r in rows for t in r["tasks"]
               if t["id"] == "analysis" and t["status"] == "done" and t.get("result") and "score" in t["result"]]
@@ -205,7 +206,7 @@ def _week_summary(ctx: _Ctx) -> WeekSummary:
 
 async def _compose(ctx: _Ctx) -> DailyToday:
     row = ctx.ensure_session()
-    feed = await markets_service.build_feed(ctx.user_id, [], [])
+    feed = await markets_service.build_feed(ctx.user_id, [], [], session=last_trading_day(ctx.today))
     tasks = [DailyTask.model_validate(t) for t in row["tasks"]]
     phase = ctx.phases[row["phase_index"]]
     node = ctx.nodes.get(row["focus_node_id"])
@@ -227,9 +228,9 @@ async def _compose(ctx: _Ctx) -> DailyToday:
         focus_section_id=node.section_id if node else None, tasks=tasks, minutes_planned=int(row["minutes_planned"]),
         minutes_done=cy.minutes_done(tasks), goal_met=bool(row["goal_met"]), streak=streak, best_streak=best,
         verdict=verdict, behind_by=behind, cycle_complete=ctx.in_cycle_goal_days(before=ctx.today) >= ctx.total,
-        as_of=feed.as_of, data_mode=feed.data_mode, top_moves=feed.top_moves[:3],
+        as_of=feed.as_of, data_mode=feed.data_mode, pass_score=cy.PASS_SCORES[ctx.level], top_moves=feed.top_moves[:3],
         analysis=analysis_brief(feed) if row["is_market_day"] else None,
-        week=_week_summary(ctx) if ctx.today.weekday() >= 4 else None, due_concepts=due)
+        week=_week_summary(ctx) if ctx.today.weekday() == 4 or not row["is_market_day"] else None, due_concepts=due)
 
 
 async def get_today(user_id: str, token: str | None, level: str | None, today: str | None) -> DailyToday:
@@ -324,7 +325,7 @@ async def submit_analysis(user_id: str, token: str | None, req: AnalysisSubmit) 
     short = [k for k, v in answers.items() if len(v) < 12]
     if short:
         raise ApiError("answer_too_short", f"Write a sentence or two for: {', '.join(short)}", 422)
-    feed = await markets_service.build_feed(user_id, [], [])
+    feed = await markets_service.build_feed(user_id, [], [], session=last_trading_day(ctx.today))
     brief = analysis_brief(feed)
     if brief is None:
         raise ApiError("no_market_data", "No market data to write about right now.", 503, True)
@@ -359,8 +360,9 @@ async def submit_analysis(user_id: str, token: str | None, req: AnalysisSubmit) 
         markets_service._audit({**audit, "model": s.xai_model_fast, "ok": False, "error": str(e)[:300]})
 
     score = round(100 * sum(p.score for p in scores) / (4 * len(scores)))  # overall is computed here, not by the model
-    observed = "correct" if score >= 75 else "partial" if score >= PASS_SCORE else "incorrect"
-    passed = graded_by == "fallback" or score >= PASS_SCORE  # an outage never blocks the day
+    pass_score = cy.PASS_SCORES[ctx.level]
+    observed = "correct" if score >= 75 else "partial" if score >= pass_score else "incorrect"
+    passed = graded_by == "fallback" or score >= pass_score  # an outage never blocks the day
     if passed:
         _mark_done(ctx, row, "analysis", {"score": score, "observed": observed, "graded_by": graded_by,
                                            "target": brief.target.label, "answers": answers})
@@ -371,6 +373,6 @@ async def submit_analysis(user_id: str, token: str | None, req: AnalysisSubmit) 
                                                 observed)
             except Exception:  # noqa: BLE001
                 pass
-    return AnalysisFeedback(score=score, observed=observed, passed=passed, prompt_scores=scores,  # type: ignore[arg-type]
+    return AnalysisFeedback(score=score, pass_score=pass_score, observed=observed, passed=passed, prompt_scores=scores,  # type: ignore[arg-type]
                             strengths=strengths, gaps=gaps, model_note=model_note, graded_by=graded_by,  # type: ignore[arg-type]
                             today=await _compose(ctx))

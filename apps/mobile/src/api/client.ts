@@ -567,6 +567,7 @@ export type DailyToday = {
   cycle_complete: boolean;
   as_of: string | null;
   data_mode: DataMode;
+  pass_score: number;
   top_moves: Move[];
   analysis?: { target: Move; related: Move[]; headlines: Headline[]; prompts: NotePrompt[] } | null;
   week?: { days_met: number; market_days: number; notes_written: number; avg_note_score: number | null; minutes: number } | null;
@@ -576,6 +577,7 @@ export type DailyToday = {
 export type AnalysisFeedback = {
   score: number;
   observed: Observed;
+  pass_score: number;
   passed: boolean;
   prompt_scores: { prompt_id: string; score: number; comment: string }[];
   strengths: string[];
@@ -609,15 +611,15 @@ const q = (o: Record<string, string | undefined>) => {
   return p.length ? `?${p.join('&')}` : '';
 };
 
-export const getDailyToday = (level: Level | undefined, today: string) => request<DailyToday>(`/v1/daily/today${q({ level, today })}`);
-export const getDailyCycle = (level: Level | undefined, today: string) => request<CycleStatus>(`/v1/daily/cycle${q({ level, today })}`);
-export const restartDailyCycle = (level: Level | undefined, today: string) =>
-  request<CycleStatus>(`/v1/daily/cycle/restart${q({ level, today })}`, {});
+export const getDailyToday = (level: Level | undefined) => request<DailyToday>(`/v1/daily/today${q({ level })}`);
+export const getDailyCycle = (level: Level | undefined) => request<CycleStatus>(`/v1/daily/cycle${q({ level })}`);
+export const restartDailyCycle = (level: Level | undefined) =>
+  request<CycleStatus>(`/v1/daily/cycle/restart${q({ level })}`, {});
 export const completeDailyTask = (
   taskId: TaskKind,
-  body: { level?: Level; today: string; call?: string; watch?: string; answered?: number; correct?: number },
+  body: { level?: Level; call?: string; watch?: string; answered?: number; correct?: number },
 ) => request<DailyToday>(`/v1/daily/tasks/${taskId}/complete`, body);
-export const submitDailyAnalysis = (body: { level?: Level; today: string; answers: Record<string, string> }) =>
+export const submitDailyAnalysis = (body: { level?: Level; answers: Record<string, string> }) =>
   request<AnalysisFeedback>('/v1/daily/analysis', body);
 
 // ---- Paper classroom (simulated fills; not live brokerage) ----

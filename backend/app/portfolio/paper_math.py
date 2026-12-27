@@ -6,24 +6,12 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from ..trading_calendar import next_trading_day
 from ..market.universe import COMPANIES, INSTRUMENTS
 
 NY = ZoneInfo("America/New_York")
 
 STARTING_CASH = {"beginner": 10_000.0, "intermediate": 50_000.0, "advanced": 100_000.0}
-
-# US cash-equity holidays 2025–2027 (observed). Weekends are handled separately.
-HOLIDAYS = {
-    date(2025, 1, 1), date(2025, 1, 20), date(2025, 2, 17), date(2025, 4, 18),
-    date(2025, 5, 26), date(2025, 6, 19), date(2025, 7, 4), date(2025, 9, 1),
-    date(2025, 11, 27), date(2025, 12, 25),
-    date(2026, 1, 1), date(2026, 1, 19), date(2026, 2, 16), date(2026, 4, 3),
-    date(2026, 5, 25), date(2026, 6, 19), date(2026, 7, 3), date(2026, 9, 7),
-    date(2026, 11, 26), date(2026, 12, 25),
-    date(2027, 1, 1), date(2027, 1, 18), date(2027, 2, 15), date(2027, 3, 26),
-    date(2027, 5, 31), date(2027, 6, 18), date(2027, 7, 5), date(2027, 9, 6),
-    date(2027, 11, 25), date(2027, 12, 24),
-}
 
 EQUITY_WHITELIST = tuple(dict.fromkeys(
     list(COMPANIES.keys()) + [i.symbol for i in INSTRUMENTS if i.asset_class in ("stock", "sector_etf")]
@@ -45,20 +33,9 @@ def session_date(ts: datetime) -> date:
     return ts.astimezone(NY).date()
 
 
-def is_trading_day(d: date) -> bool:
-    return d.weekday() < 5 and d not in HOLIDAYS
-
-
-def next_open(after: date) -> date:
-    d = after + timedelta(days=1)
-    while not is_trading_day(d):
-        d += timedelta(days=1)
-    return d
-
-
 def analysis_ready(filled_at: datetime, now: datetime) -> bool:
     """True once the next US cash session after the fill's NY date has begun (calendar date)."""
-    return session_date(now) >= next_open(session_date(filled_at))
+    return session_date(now) >= next_trading_day(session_date(filled_at))
 
 
 def third_friday(year: int, month: int) -> date:
