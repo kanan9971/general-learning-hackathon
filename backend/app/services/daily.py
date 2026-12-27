@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from ..config import get_settings
 from ..db import daily as daily_db
-from ..db.client import user_client
+from ..db.client import require_local, user_client
 from ..db.memory_quiz import STORE, deep
 from ..errors import ApiError
 from ..learning import cycle as cy
@@ -48,7 +48,7 @@ def _today(raw: str | None) -> date:
     return study_day(datetime.now(timezone.utc))
 
 
-# ---------- persistence: memory always, Supabase best-effort when configured ----------
+# ---------- persistence: Supabase for signed-in learners, the memory twin for local dev ----------
 
 def _db(token: str | None):
     s = get_settings()
@@ -64,8 +64,8 @@ def _load_cycle(user_id: str, token: str | None) -> dict | None:
             row = daily_db.get_active_cycle(db, user_id)
             if row:
                 return {**row, "started_on": str(row["started_on"])}
-        except Exception:  # noqa: BLE001 - migration 0007 may not be applied yet; fall back to memory
-            pass
+        except Exception as e:  # noqa: BLE001
+            require_local(e)
     rows = STORE.cycles.get(user_id) or []
     return deep(rows[-1]) if rows else None
 
@@ -79,8 +79,8 @@ def _save_cycle(user_id: str, token: str | None, row: dict) -> None:
         try:
             daily_db.deactivate_cycles(db, user_id)
             daily_db.insert_cycle(db, row)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            require_local(e)
 
 
 def _load_sessions(user_id: str, token: str | None, since: date) -> dict[date, dict]:
@@ -93,8 +93,8 @@ def _load_sessions(user_id: str, token: str | None, since: date) -> dict[date, d
         try:
             for row in daily_db.list_sessions(db, user_id, since.isoformat()):
                 out[date.fromisoformat(str(row["session_date"]))] = row
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            require_local(e)
     return out
 
 
@@ -104,8 +104,8 @@ def _save_session(user_id: str, token: str | None, row: dict) -> None:
     if db is not None:
         try:
             daily_db.upsert_session(db, row)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001
+            require_local(e)
 
 
 # ---------- cycle + session context ----------

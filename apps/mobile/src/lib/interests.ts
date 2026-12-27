@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { MarketSectionId } from '@/api/client';
+import { updateProfile, type MarketSectionId } from '@/api/client';
 
-/** What the learner follows in the Markets tab. Stored on-device (like the learner plan). */
+/** What the learner follows in the Markets tab. Saved to the account and cached here. */
 export type MarketInterests = {
   sections: MarketSectionId[];
   watch: string[]; // tickers for company analysis
@@ -23,5 +23,12 @@ export async function getInterests(): Promise<MarketInterests> {
 }
 
 export async function saveInterests(v: MarketInterests): Promise<void> {
+  await updateProfile({ interests: v });
+  await cacheInterests(v);
+}
+
+export const clearInterests = () => AsyncStorage.removeItem(KEY);
+
+export async function cacheInterests(v: MarketInterests): Promise<void> {
   await AsyncStorage.setItem(KEY, JSON.stringify(v));
 }

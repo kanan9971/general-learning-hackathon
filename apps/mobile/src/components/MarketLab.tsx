@@ -11,7 +11,6 @@ import {
   completeDailyTask,
   getPlacementNext,
   restartDailyCycle,
-  updateQuizPreferences,
   type LabKind,
   type Level,
   type LabFeedback,
@@ -199,9 +198,18 @@ export function MarketLab({
     }
   };
 
+  /** Saving a placement can fail; say so and let the learner press again. */
+  const guarded = async (fn: () => Promise<void>) => {
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save your placement');
+    }
+  };
+
   const skipPlacement = async () => {
     await savePlan({ level: 'beginner', focusConceptIds: [], percentCorrect: 0, answeredAt: new Date().toISOString() });
-    await updateQuizPreferences({ level: 'beginner' }).catch(() => null);
     router.replace(onboarding ? '/(tabs)' : '/(tabs)/learn');
   };
 
@@ -214,7 +222,6 @@ export function MarketLab({
       percentCorrect: placementResult.percent ?? 0,
       answeredAt: new Date().toISOString(),
     });
-    await updateQuizPreferences({ level }).catch(() => null);
     await restartDailyCycle(level).catch(() => null);
     router.replace(onboarding ? '/onboarding/plan' : '/(tabs)/learn');
   };
@@ -229,7 +236,7 @@ export function MarketLab({
               {error}
             </ThemedText>
             <PrimaryButton label="Try again" variant="secondary" onPress={() => void load()} />
-            {placement ? <PrimaryButton label="Skip for now" variant="ghost" onPress={() => void skipPlacement()} /> : null}
+            {placement ? <PrimaryButton label="Skip for now" variant="ghost" onPress={() => void guarded(skipPlacement)} /> : null}
           </Card>
         ) : (
           <ActivityIndicator color={Palette.primary} />
@@ -238,7 +245,7 @@ export function MarketLab({
     );
   }
 
-  if (placementResult) return <PlacementSummary step={placementResult} edges={edges} onDone={() => void finishPlacement()} />;
+  if (placementResult) return <PlacementSummary step={placementResult} edges={edges} error={error} onDone={() => void guarded(finishPlacement)} />;
 
   if (!q)
     return (
@@ -873,7 +880,7 @@ const styles = StyleSheet.create({
 });
 
 
-function PlacementSummary({ step, onDone, edges }: { step: PlacementStep; onDone: () => void; edges: ('top' | 'bottom')[] }) {
+function PlacementSummary({ step, onDone, edges, error }: { step: PlacementStep; onDone: () => void; error: string | null; edges: ('top' | 'bottom')[] }) {
   const level = step.level ?? 'beginner';
   const mark = (o: Observed) => (o === 'correct' ? '✓' : o === 'partial' ? '~' : '✕');
   const color = (o: Observed) => (o === 'correct' ? Palette.success : o === 'partial' ? Palette.warning : Palette.error);
@@ -883,6 +890,11 @@ function PlacementSummary({ step, onDone, edges }: { step: PlacementStep; onDone
       safeEdges={edges}
       footer={
         <>
+          {error ? (
+            <ThemedText type="small" style={{ color: Palette.error }} accessibilityRole="alert">
+              {error}
+            </ThemedText>
+          ) : null}
           <PrimaryButton label="Build my roadmap" icon="arrow-forward" onPress={onDone} />
           <Disclaimer />
         </>

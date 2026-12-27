@@ -53,6 +53,22 @@ async function request<T>(path: string, body?: unknown, method?: string): Promis
 }
 
 export const getHealth = () => request<Health>('/health');
+// ---- Account ----
+export type Placement = { level: Level; focus_concept_ids: string[]; percent: number; answered_at: string };
+export type Account = {
+  profile: {
+    level: Level;
+    onboarded: boolean;
+    placement: Placement | null;
+    interests: { sections: MarketSectionId[]; watch: string[] } | null;
+  };
+  plan: { id: string; name: string; ai_limits: Record<string, number> }; // empty limits = unlimited
+  ai_calls_today: number;
+};
+export const getAccount = () => request<Account>('/v1/account');
+export const updateProfile = (body: Partial<Pick<Account['profile'], 'placement' | 'interests'>>) =>
+  request<Account>('/v1/account/profile', body, 'PUT');
+
 export const getFixture = <T>(name: string) => request<T>(`/v1/dev/fixtures/${name}`);
 
 // ---- RAG tutor ----

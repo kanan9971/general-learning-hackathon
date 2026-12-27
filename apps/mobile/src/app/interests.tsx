@@ -48,6 +48,8 @@ export default function InterestsScreen() {
   const [sections, setSections] = useState<MarketSectionId[]>([]);
   const [watch, setWatch] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [draftError, setDraftError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -71,8 +73,16 @@ export default function InterestsScreen() {
   };
 
   const onSave = async () => {
-    await saveInterests({ sections, watch });
-    router.back();
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveInterests({ sections, watch });
+      router.back();
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Could not save your interests');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -80,7 +90,16 @@ export default function InterestsScreen() {
       title="Your interests"
       subtitle="Followed markets appear first. You can still open every section."
       safeEdges={['bottom']}
-      footer={<PrimaryButton label="Save" onPress={() => void onSave()} />}
+      footer={
+        <>
+          {saveError ? (
+            <ThemedText type="small" style={{ color: Palette.error }} accessibilityRole="alert">
+              {saveError}
+            </ThemedText>
+          ) : null}
+          <PrimaryButton label="Save" loading={saving} disabled={saving} onPress={() => void onSave()} />
+        </>
+      }
     >
       {OPTIONS.map((g) => (
         <View key={g.group} style={{ gap: 8 }}>

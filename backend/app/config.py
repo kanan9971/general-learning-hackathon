@@ -33,14 +33,10 @@ class Settings(BaseSettings):
     allowed_origins: str = "*"
     app_version: str = "0.0.1"
     dev_fixtures: bool = False  # serve /v1/dev/fixtures/* (local only)
-    # Local-only: requests without a token act as a fixed dev user (mobile app has no login yet).
+    # Local-only: requests without a token act as a fixed dev user (no login needed while developing).
     # Ignored when running on Vercel (VERCEL env var is set there).
     auth_dev_bypass: bool = False
     vercel: str = ""
-    # Deployed demo without sign-in: tokenless requests act as the shared demo user with
-    # in-memory state (per serverless instance, ephemeral). Off by default; remove once
-    # Supabase anonymous/email sign-in is enabled.
-    public_demo: bool = False
     # HMAC key for MCQ answer seals (never returned to clients). Falls back to a
     # deterministic local value so demos work; set QUIZ_HMAC_SECRET in production.
     quiz_hmac_secret: str = "deskready-dev-quiz-hmac"
@@ -49,7 +45,7 @@ class Settings(BaseSettings):
 
     @property
     def allow_tokenless(self) -> bool:
-        return (self.auth_dev_bypass and not self.vercel) or self.public_demo
+        return self.auth_dev_bypass and not self.vercel
 
 
 @lru_cache

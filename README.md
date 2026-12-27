@@ -12,7 +12,7 @@ The loop is **OBSERVE → EXPLAIN → APPLY → ANSWER → FEEDBACK → REVISIT*
 | API | https://deskready-api.vercel.app (`/health`, `/docs`) |
 | Phone | scan [`docs/assets/deskready-qr.png`](docs/assets/deskready-qr.png) |
 
-No login. The deployed API runs `PUBLIC_DEMO=true`, so everyone shares one demo user and progress lives in the serverless instance's memory — it is ephemeral and resets when the instance recycles. Per-user persistence needs Supabase sign-in turned on (see [Deployment](#deployment)).
+Sign up with an email and password. Progress, placement and interests are saved to your account and follow you across devices.
 
 ## The four tabs
 
@@ -52,7 +52,7 @@ Miss a day and the cycle **stretches** — it never resets. Streaks count consec
 ### Not built / deferred
 
 - **Daily brief cron** (`/v1/cron/daily`) — never started. Nothing pre-generates a brief overnight yet.
-- **Email/password sign-up** — deliberately skipped; anonymous Supabase sign-in exists in code but is disabled in the project.
+- **Payments and plan limits** — the tables exist (`plans`, `subscriptions`, usage in `llm_calls`), but nothing is charged or limited yet.
 - **RAG-grounded quiz questions** — quiz questions are labelled hypothetical exercises, not live-market fact IDs.
 - **Long-form analyst `evaluate`, Desk drill, lesson persistence, IBKR read-only** — out of scope for the hackathon.
 - **Live brokerage** — never. Paper fills are simulated and labelled educational.
@@ -145,9 +145,10 @@ Migrations are **additive only** — never edit one that has been applied.
 |---|---|
 | `0001`–`0007` (core, rag, rls, research type, `match_chunks`, adaptive quiz, daily cycle) | ✅ applied and live-verified |
 | `0008_rag_hardening` (`chunks.version`, FTS fallback, `activate_document_version`) | ⚠️ written, **not applied** — ingest therefore only inserts new documents and never deletes existing chunks |
-| `0009_paper_book` | ⚠️ written, **not applied** — the paper book falls back to its in-memory store |
+| `0009_paper_book` | ⚠️ written, **not applied** |
+| `0010_accounts` (profile fields, plans, subscriptions, usage count) | ⚠️ written, **not applied** |
 
-Each table that holds user data has an in-memory twin used under the dev bypass, and any DB error falls back to it, so the app never hard-fails on a missing migration.
+Each table that holds user data has an in-memory twin for the local dev bypass. Signed-in learners never use it: a database error is returned as a retryable error, so **all migrations must be applied before deploying**.
 
 ## Deployment
 
@@ -155,10 +156,21 @@ Two Vercel projects, both Git-connected — **every push to `main` auto-deploys 
 
 | Project | Root | Notes |
 |---|---|---|
-| `deskready-api` | `backend/` | FastAPI auto-detected; no `rewrites` (they break routing); `vercel.json` sets `maxDuration` only. `DATA_MODE=live`, `PUBLIC_DEMO=true`. |
+| `deskready-api` | `backend/` | FastAPI auto-detected; no `rewrites` (they break routing); `vercel.json` sets `maxDuration` only. `DATA_MODE=live`. |
 | `deskready-app` | `apps/mobile/` | `expo export --platform web` → `dist`; `EXPO_PUBLIC_API_URL` baked in at build time. |
 
-Env is pushed with `scripts/vercel_env_push.py`. To get real per-user progress: enable anonymous (or email) sign-in in Supabase Auth, set `EXPO_PUBLIC_SUPABASE_ANON_KEY` on the web project, apply migration `0009`, and unset `PUBLIC_DEMO`.
+Env is pushed with `scripts/vercel_env_push.py`.
+
+### Launch checklist for accounts (do this before merging to `main`)
+
+1. Restore the Supabase project if it is paused, then apply migrations `0008`, `0009` and `0010` in order.
+2. Supabase → Authentication → Sign In / Providers: enable Email with "Confirm email" on, minimum password length 8. Leave anonymous sign-ins off.
+3. Supabase → Authentication → SMTP: add an email provider. The built-in sender is for testing only and heavily rate-limited.
+4. Supabase → Authentication → URL Configuration: Site URL `https://deskready-app.vercel.app`; add `https://deskready-app.vercel.app/auth/reset` to the redirect list.
+5. Vercel `deskready-app`: set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Vercel `deskready-api`: remove `PUBLIC_DEMO`.
+6. Run `scripts/check_supabase.py` and `scripts/check_daily_db.py`, then merge and sign up once for real.
+
+Before charging money, replace Yahoo and WSJ with licensed sources (see [Data attribution](#data-attribution)).
 
 If live data is dull or a provider breaks during a demo, set `DATA_MODE=demo` + `DEMO_DATE` and redeploy — about a minute.
 

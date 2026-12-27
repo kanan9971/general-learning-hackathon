@@ -7,8 +7,6 @@ from datetime import date, datetime, timezone
 
 from ..broker import get_portfolio_source
 from ..config import get_settings
-from ..db import knowledge
-from ..db.client import service_client
 from ..errors import ApiError
 from ..llm.client import LLMError
 from ..llm.prompts import market_overview as overview_prompt
@@ -28,6 +26,7 @@ from ..schemas.markets import (
     InterestOption, MarketOverview, MarketSection, MarketsFeed, Move, OverviewDeskView, OverviewLink, OverviewPoint,
     OverviewResponse, ProvidersStatus, SectionExplanation,
 )
+from . import ai_usage
 
 HEADLINES_PER_SECTION = 6
 AI_CACHE_SECONDS = 15 * 60  # same data -> same note; don't re-bill the LLM on every tap
@@ -249,11 +248,7 @@ async def explain_section(user_id: str, section_id: str, level: str, watch: list
     )
 
 
-def _audit(row: dict) -> None:
-    try:
-        knowledge.log_llm_call(service_client(), row)
-    except Exception:  # noqa: BLE001 - Supabase not configured locally; audit is best-effort
-        pass
+_audit = ai_usage.write
 
 
 # ---------- cross-market overview (on demand; evidence-backed) ----------
