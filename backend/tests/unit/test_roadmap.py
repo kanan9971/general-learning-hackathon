@@ -40,7 +40,7 @@ def test_new_learner_starts_at_the_top_and_is_told_to_take_placement():
     road = rm.build_roadmap(G, {}, "beginner")
     assert road.needs_placement and road.next_id == "connect" and road.mastered_count == 0
     assert "placement" in road.rationale.lower()
-    assert "interview" not in _by_id(road)  # advanced-only nodes are hidden for beginners
+    assert "interview" in _by_id(road)  # interview practice is open to every level
     assert not any(n.collapsed or n.test_out for n in road.nodes)
 
 
@@ -56,7 +56,7 @@ def test_weak_spot_is_pulled_forward_and_strength_is_collapsed_for_intermediate(
     assert not n["equities"].test_out and not n["sectors"].test_out  # tier 3+ must be learned
 
 
-def test_late_topics_need_two_proofs_and_advanced_sees_extra_nodes():
+def test_late_topics_need_two_proofs():
     one = rm.build_roadmap(G, _mastery(sectors=(0.85, 1)), "advanced")
     assert _by_id(one)["sectors"].state == "in_progress" and "one more good set" in (_by_id(one)["sectors"].hint or "")
     two = rm.build_roadmap(G, _mastery(sectors=(0.85, 2)), "advanced")

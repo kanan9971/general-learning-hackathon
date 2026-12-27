@@ -577,6 +577,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/pitches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Setup
+         * @description Today's levels and headlines to pitch from, plus your recent pitches.
+         */
+        get: operations["setup_v1_pitches_get"];
+        put?: never;
+        /** Start */
+        post: operations["start_v1_pitches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pitches/{pitch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get */
+        get: operations["get_v1_pitches__pitch_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pitches/{pitch_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply */
+        post: operations["reply_v1_pitches__pitch_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/pitches/{pitch_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume */
+        post: operations["resume_v1_pitches__pitch_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dev/fixtures/{name}": {
         parameters: {
             query?: never;
@@ -797,6 +869,20 @@ export interface components {
             /** Contribution Pct */
             contribution_pct: number;
         };
+        /** CriterionScore */
+        CriterionScore: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "structure" | "catalyst" | "priced_in" | "risk" | "pushback";
+            /** Title */
+            title: string;
+            /** Score */
+            score: number;
+            /** Comment */
+            comment: string;
+        };
         /** CycleStatus */
         CycleStatus: {
             /** Started On */
@@ -844,12 +930,12 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "brief" | "focus" | "analysis" | "practice" | "review" | "recap";
+            id: "brief" | "focus" | "analysis" | "practice" | "review" | "recap" | "sprint" | "pitch";
             /**
              * Kind
              * @enum {string}
              */
-            kind: "brief" | "focus" | "analysis" | "practice" | "review" | "recap";
+            kind: "brief" | "focus" | "analysis" | "practice" | "review" | "recap" | "sprint" | "pitch";
             /** Title */
             title: string;
             /** Blurb */
@@ -1549,6 +1635,18 @@ export interface components {
             /** Source Ids */
             source_ids: string[];
         };
+        /**
+         * LevelCheck
+         * @description Deterministic: does the entry/target/stop make sense, and what does it pay for the risk?
+         */
+        LevelCheck: {
+            /** Ok */
+            ok: boolean;
+            /** Reward To Risk */
+            reward_to_risk?: number | null;
+            /** Problem */
+            problem?: string | null;
+        };
         /** ListedOption */
         ListedOption: {
             /** Underlying */
@@ -2126,6 +2224,131 @@ export interface components {
             /** Section Id */
             section_id?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
         };
+        /** Pitch */
+        Pitch: {
+            /** Id */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "questioning" | "awaiting_score" | "scored";
+            structure: components["schemas"]["PitchStructure"];
+            /** Pitch */
+            pitch: string;
+            /** Turns */
+            turns: components["schemas"]["PitchTurn"][];
+            /** Total Turns */
+            total_turns: number;
+            check: components["schemas"]["LevelCheck"];
+            scorecard?: components["schemas"]["PitchScorecard"] | null;
+            /** Created At */
+            created_at: string;
+        };
+        /** PitchScorecard */
+        PitchScorecard: {
+            /** Score */
+            score: number;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionScore"][];
+            /** Strengths */
+            strengths: string[];
+            /** Gaps */
+            gaps: string[];
+            /** Drill Next */
+            drill_next: string;
+        };
+        /**
+         * PitchSetup
+         * @description What the learner can pitch from: today's real levels and headlines.
+         */
+        PitchSetup: {
+            /** Seconds */
+            seconds: number;
+            /** Reply Seconds */
+            reply_seconds: number;
+            /** Instruments */
+            instruments: components["schemas"]["Move"][];
+            /** Headlines */
+            headlines: components["schemas"]["Headline"][];
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            /** Recent */
+            recent: components["schemas"]["PitchSummary"][];
+        };
+        /** PitchStructure */
+        PitchStructure: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "long" | "short" | "macro";
+            /** Instrument */
+            instrument: string;
+            /** Symbol */
+            symbol?: string | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "up" | "down";
+            /** Thesis */
+            thesis: string;
+            /** Catalyst */
+            catalyst: string;
+            /** Priced In */
+            priced_in: string;
+            /** Entry */
+            entry: number;
+            /** Target */
+            target: number;
+            /** Stop */
+            stop: number;
+            /** Timeframe */
+            timeframe: string;
+            /** Risks */
+            risks: string;
+            /** Expression */
+            expression: string;
+        };
+        /** PitchSummary */
+        PitchSummary: {
+            /** Id */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "questioning" | "awaiting_score" | "scored";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "long" | "short" | "macro";
+            /** Instrument */
+            instrument: string;
+            /** Score */
+            score: number | null;
+            /** Created At */
+            created_at: string;
+        };
+        /** PitchTurn */
+        PitchTurn: {
+            /**
+             * Angle
+             * @enum {string}
+             */
+            angle: "priced_in" | "catalyst" | "risk" | "opposite" | "expression";
+            /** Question */
+            question: string;
+            /** Reply */
+            reply?: string | null;
+        };
         /** Placement */
         Placement: {
             /**
@@ -2385,6 +2608,13 @@ export interface components {
             session: components["schemas"]["QuizSession"];
             question?: components["schemas"]["QuizQuestionPublic"] | null;
         };
+        /** ReplyRequest */
+        ReplyRequest: {
+            /** Turn */
+            turn: number;
+            /** Reply */
+            reply: string;
+        };
         /** RetrievalInfo */
         RetrievalInfo: {
             /** Chunks Considered */
@@ -2613,6 +2843,18 @@ export interface components {
             level: "beginner" | "intermediate" | "advanced";
             /** Topics */
             topics?: ("arithmetic" | "percent_bp" | "duration" | "dv01" | "carry" | "fx" | "options" | "probability")[];
+        };
+        /** StartPitchRequest */
+        StartPitchRequest: {
+            structure: components["schemas"]["PitchStructure"];
+            /** Pitch */
+            pitch: string;
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
         };
         /** StartSessionRequest */
         StartSessionRequest: {
@@ -3907,6 +4149,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DrillResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    setup_v1_pitches_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PitchSetup"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_v1_pitches_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPitchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pitch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_v1_pitches__pitch_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                pitch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pitch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_v1_pitches__pitch_id__reply_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                pitch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pitch"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_v1_pitches__pitch_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                pitch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pitch"];
                 };
             };
             /** @description Validation Error */

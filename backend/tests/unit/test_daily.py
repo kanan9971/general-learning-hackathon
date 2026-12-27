@@ -1,5 +1,5 @@
 """Learning cycle + daily session: pure logic and the API, with the LLM stubbed."""
-from datetime import date
+from datetime import date, datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings, get_settings
 from app.db.memory_quiz import STORE
+from app.deps import DEV_USER_ID
 from app.learning import cycle as cy
 from app.learning import roadmap as rm
 from app.llm.client import LLMError
@@ -15,6 +16,8 @@ from app.market import snapshot
 from app.market.guide import load_guide
 from app.schemas.ai import AnalystNoteLLM
 from app.services import daily as daily_service
+from app.services import drills as drills_service
+from app.services import pitch as pitch_service
 from app.services import quiz as quiz_service
 
 G = load_guide()
@@ -88,7 +91,7 @@ def client(monkeypatch):
     app.dependency_overrides[get_settings] = lambda: st
     get_settings.cache_clear()
     monkeypatch.setattr(snapshot, "get_settings", lambda: Settings(data_mode="demo"))
-    for mod in (quiz_service, daily_service):
+    for mod in (quiz_service, daily_service, drills_service, pitch_service):
         monkeypatch.setattr(mod, "get_settings", lambda: st)
     from app.services import markets as markets_service
     monkeypatch.setattr(markets_service, "get_settings", lambda: Settings(data_mode="demo"))
@@ -115,8 +118,17 @@ def _do(client, d, tid, **body):
     return client.post(f"/v1/daily/tasks/{tid}/complete", json={"today": d, "level": "beginner", **body})
 
 
+def _interview(client):
+    """What the drill and pitch screens leave behind when a learner finishes them."""
+    now = datetime.now(timezone.utc).isoformat()
+    STORE.drill_runs.setdefault(DEV_USER_ID, []).insert(0, {"drill_key": now, "mode": "sprint", "answered": 9, "correct": 7, "finished_at": now})
+    STORE.pitches.setdefault(DEV_USER_ID, []).insert(0, {"id": now, "score": 62, "completed_at": now})
+
+
 def _full_day(client, d, monkeypatch, scores=(4, 4, 3, 3, 3)):
     _llm(monkeypatch, scores)
+    if any(t["id"] == "pitch" for t in _day(client, d)["tasks"]):
+        return _interview(client)
     assert _do(client, d, "brief", call="I expect the front end of the curve to lead and tech to lag.").status_code == 200
     _do(client, d, "focus")
     fb = client.post("/v1/daily/analysis", json={"today": d, "level": "beginner", "answers": NOTE}).json()
@@ -176,11 +188,12 @@ def test_missing_days_stretch_the_cycle_instead_of_resetting_it(client, monkeypa
 def test_five_goal_days_advance_the_phase_and_weekends_do_not_count(client, monkeypatch):
     for d in ("2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18"):
         _full_day(client, d, monkeypatch)
+        assert _day(client, d)["goal_met"]
     nxt = _day(client, "2026-09-21")  # the following Monday
     assert nxt["phase"]["index"] == 1 and nxt["phase"]["title"] == "Rates & the curve" and nxt["streak"] == 5
     sat = _day(client, "2026-09-19")
     assert not sat["is_market_day"] and [t["id"] for t in sat["tasks"]] == ["recap", "practice", "review"]
-    assert sat["analysis"] is None and sat["week"]["days_met"] == 5 and sat["week"]["notes_written"] == 5
+    assert sat["analysis"] is None and sat["week"]["days_met"] == 5 and sat["week"]["notes_written"] == 4  # the fifth goal day is interview day
 
 
 def test_restart_creates_a_fresh_cycle_and_keeps_history(client, monkeypatch):
@@ -205,3 +218,26 @@ def test_the_pass_mark_rises_with_level(client, monkeypatch, level, passes):
 def test_a_deployment_ignores_a_client_supplied_date(monkeypatch):
     monkeypatch.setattr(daily_service, "get_settings", lambda: Settings(vercel="1"))
     assert daily_service._today("2020-01-06") == daily_service._today(None)
+
+
+def test_every_fifth_goal_day_is_interview_day_at_every_level(client, monkeypatch):
+    for d in ("2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17"):
+        _full_day(client, d, monkeypatch)
+    d = "2026-09-18"
+    t = _day(client, d)
+    assert [x["id"] for x in t["tasks"]] == ["brief", "sprint", "pitch", "practice", "review"]
+    assert t["focus_node_id"] == "interview" and t["analysis"] is None and 30 <= t["minutes_planned"] <= 45
+    assert _do(client, d, "pitch").json()["code"] == "finish_it_first"  # no ticking it off by hand
+    assert client.post("/v1/daily/analysis", json={"today": d, "answers": NOTE}).json()["code"] == "no_analysis_today"
+    _do(client, d, "practice", answered=5, correct=5)
+    assert not _day(client, d)["goal_met"]
+    _interview(client)
+    t = _day(client, d)
+    assert t["goal_met"] and next(x for x in t["tasks"] if x["id"] == "pitch")["result"]["score"] == 62
+
+
+def test_yesterdays_pitch_does_not_count_for_todays_interview_day(client, monkeypatch):
+    _interview(client)
+    for d in ("2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17"):
+        _full_day(client, d, monkeypatch)
+    assert {x["status"] for x in _day(client, "2026-09-18")["tasks"]} == {"todo"}

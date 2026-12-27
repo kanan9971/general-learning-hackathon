@@ -139,6 +139,26 @@ class PaperAnalysisLLM(BaseModel):
     concept_ids: list[str] = Field(default_factory=list, max_length=5)
 
 
+class PitchQuestionLLM(BaseModel):
+    """One interviewer pushback."""
+    angle: Literal["priced_in", "catalyst", "risk", "opposite", "expression"]
+    question: str = Field(min_length=10, max_length=320)
+
+
+class PitchCriterionLLM(BaseModel):
+    id: Literal["structure", "catalyst", "priced_in", "risk", "pushback"]
+    score: int = Field(ge=0, le=4)
+    comment: str = Field(max_length=300)
+
+
+class PitchScoreLLM(BaseModel):
+    """Grade of a mock pitch. The overall score is computed server-side."""
+    criteria: list[PitchCriterionLLM] = Field(min_length=5, max_length=5)
+    strengths: list[str] = Field(default_factory=list, max_length=3)
+    gaps: list[str] = Field(default_factory=list, max_length=3)
+    drill_next: str = Field(max_length=300, description="One specific thing to practise before the next pitch")
+
+
 class AnalystNoteLLM(BaseModel):
     """Grade of a structured analyst note. The overall score is computed server-side from prompt_scores."""
     prompt_scores: list[NoteScoreLLM] = Field(min_length=5, max_length=5)

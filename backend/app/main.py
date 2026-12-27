@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .errors import install_error_handlers
-from .routers import account, daily, dev_fixtures, drills, health, markets, portfolio, quiz, roadmap, tutor
+from .routers import account, daily, dev_fixtures, drills, health, markets, pitch, portfolio, quiz, roadmap, tutor
 
 
 def create_app() -> FastAPI:
@@ -25,6 +25,7 @@ def create_app() -> FastAPI:
     app.include_router(daily.router)
     app.include_router(portfolio.router)
     app.include_router(drills.router)
+    app.include_router(pitch.router)
     if settings.dev_fixtures:
         app.include_router(dev_fixtures.router)
     return app

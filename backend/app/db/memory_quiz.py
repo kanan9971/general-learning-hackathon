@@ -12,6 +12,7 @@ class MemoryQuizStore:
         self._lock = Lock()
         self.preferences: dict[str, dict] = {}
         self.profiles: dict[str, dict] = {}
+        self.pitches: dict[str, list[dict]] = {}  # user_id -> pitches, newest first
         self.drill_runs: dict[str, list[dict]] = {}  # user_id -> runs, newest first
         self.sessions: dict[str, dict] = {}
         self.questions: dict[str, dict] = {}
@@ -35,6 +36,7 @@ class MemoryQuizStore:
         with self._lock:
             self.preferences.clear()
             self.profiles.clear()
+            self.pitches.clear()
             self.drill_runs.clear()
             self.sessions.clear()
             self.questions.clear()

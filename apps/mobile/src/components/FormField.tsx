@@ -3,12 +3,12 @@ import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Palette, Radius } from '@/constants/theme';
 
-/** A labelled single-line input. */
-export function FormField({ label, hint, ...input }: { label: string; hint?: string } & TextInputProps) {
+/** A labelled input. `style` adds to the default look. */
+export function FormField({ label, hint, style, ...input }: { label: string; hint?: string } & TextInputProps) {
   return (
     <View style={{ gap: 6 }}>
       <ThemedText type="smallBold">{label}</ThemedText>
-      <TextInput accessibilityLabel={label} placeholderTextColor={Palette.muted} style={styles.input} {...input} />
+      <TextInput accessibilityLabel={label} placeholderTextColor={Palette.muted} style={[styles.input, style]} {...input} />
       {hint ? (
         <ThemedText type="caption" themeColor="textSecondary">
           {hint}
