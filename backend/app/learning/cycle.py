@@ -23,14 +23,11 @@ THEMES = {
 }
 SLIPPING_AFTER, BEHIND_AFTER = 2, 4  # missed goal days before today
 
-
 is_market_day = is_trading_day
 
 
 def theme_for(d: date) -> str:
     return THEMES[d.weekday()] if is_market_day(d) else RECAP_THEME
-
-
 
 
 # ---------- the cycle ----------
