@@ -69,6 +69,44 @@ export const getAccount = () => request<Account>('/v1/account');
 export const updateProfile = (body: Partial<Pick<Account['profile'], 'placement' | 'interests'>>) =>
   request<Account>('/v1/account/profile', body, 'PUT');
 
+// ---- Maths drills ----
+export type DrillMode = 'sprint' | 'test';
+export type DrillTopicScore = { topic: string; title: string; correct: number; seen: number };
+export type Drill = {
+  drill_id: string;
+  mode: DrillMode;
+  seconds: number;
+  questions: { topic: string; prompt: string; unit: string }[];
+};
+export type DrillResult = {
+  mode: DrillMode;
+  correct: number;
+  answered: number;
+  seen: number;
+  seconds: number;
+  counted: boolean;
+  is_best: boolean;
+  by_topic: DrillTopicScore[];
+  items: {
+    prompt: string;
+    unit: string;
+    given: number | null;
+    answer: number;
+    verdict: 'correct' | 'wrong' | 'skipped';
+    solution: string;
+  }[];
+};
+export type DrillSummary = {
+  topics: { id: string; title: string }[];
+  best: Record<DrillMode, number | null>;
+  recent: { mode: DrillMode; level: Level; correct: number; answered: number; seen: number; seconds: number; finished_at: string }[];
+  by_topic: DrillTopicScore[];
+};
+export const getDrillSummary = () => request<DrillSummary>('/v1/drills');
+export const startDrill = (body: { mode: DrillMode; level?: Level; topics?: string[] }) => request<Drill>('/v1/drills', body);
+export const finishDrill = (body: { drill_id: string; answers: (number | null)[] }) =>
+  request<DrillResult>('/v1/drills/finish', body);
+
 export const getFixture = <T>(name: string) => request<T>(`/v1/dev/fixtures/${name}`);
 
 // ---- RAG tutor ----
