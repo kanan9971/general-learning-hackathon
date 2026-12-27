@@ -23,7 +23,9 @@ from ..schemas.daily import (
 )
 from ..schemas.markets import Headline, MarketsFeed, Move
 from ..trading_calendar import last_trading_day, study_day
+from . import drills as drills_service
 from . import markets as markets_service
+from . import pitch as pitch_service
 from . import quiz as quiz_service
 from . import roadmap as roadmap_service
 
@@ -146,11 +148,12 @@ class _Ctx:
             return row
         market = cy.is_market_day(self.today)
         p_idx, day_in, _ = cy.locate(self.phases, self.in_cycle_goal_days(before=self.today))
-        focus = cy.focus_for(self.phases[p_idx], day_in, self.roadmap)
-        tasks = cy.build_tasks(market, self.titles.get(focus, focus))
+        interview = cy.is_interview_day(market, day_in)
+        focus = cy.INTERVIEW_NODE if interview else cy.focus_for(self.phases[p_idx], day_in, self.roadmap)
+        tasks = cy.build_tasks(market, self.titles.get(focus, focus), interview)
         row = {"id": str(uuid.uuid4()), "user_id": self.user_id, "cycle_id": self.cycle["id"],
                "session_date": self.today.isoformat(), "is_market_day": market, "phase_index": p_idx,
-               "day_in_phase": day_in, "focus_node_id": focus, "theme": cy.theme_for(self.today),
+               "day_in_phase": day_in, "focus_node_id": focus, "theme": cy.INTERVIEW_THEME if interview else cy.theme_for(self.today),
                "tasks": [t.model_dump() for t in tasks], "minutes_planned": sum(t.minutes for t in tasks),
                "minutes_done": 0, "goal_met": False, "created_at": datetime.now(timezone.utc).isoformat(),
                "completed_at": None}
@@ -204,8 +207,20 @@ def _week_summary(ctx: _Ctx) -> WeekSummary:
                        minutes=sum(int(r.get("minutes_done", 0)) for r in rows))
 
 
+def _tick_interview_blocks(ctx: _Ctx, row: dict) -> None:
+    """The sprint and pitch tick themselves off from saved results, so there is nothing to claim by hand."""
+    todo = {t["id"] for t in row["tasks"] if t["status"] == "todo"}
+    since = str(row["created_at"])
+    if "sprint" in todo and (run := drills_service.finished_since(ctx.user_id, ctx.token, since)):
+        _mark_done(ctx, row, "sprint", {"correct": run["correct"], "answered": run["answered"]})
+    if "pitch" in todo and (done := pitch_service.completed_since(ctx.user_id, ctx.token, since)):
+        _mark_done(ctx, row, "pitch", {"score": done.get("score"), "pitch_id": done["id"]})
+
+
 async def _compose(ctx: _Ctx) -> DailyToday:
     row = ctx.ensure_session()
+    _tick_interview_blocks(ctx, row)
+    has_note = any(t["id"] == "analysis" for t in row["tasks"])
     feed = await markets_service.build_feed(ctx.user_id, [], [], session=last_trading_day(ctx.today))
     tasks = [DailyTask.model_validate(t) for t in row["tasks"]]
     phase = ctx.phases[row["phase_index"]]
@@ -229,7 +244,7 @@ async def _compose(ctx: _Ctx) -> DailyToday:
         minutes_done=cy.minutes_done(tasks), goal_met=bool(row["goal_met"]), streak=streak, best_streak=best,
         verdict=verdict, behind_by=behind, cycle_complete=ctx.in_cycle_goal_days(before=ctx.today) >= ctx.total,
         as_of=feed.as_of, data_mode=feed.data_mode, pass_score=cy.PASS_SCORES[ctx.level], top_moves=feed.top_moves[:3],
-        analysis=analysis_brief(feed) if row["is_market_day"] else None,
+        analysis=analysis_brief(feed) if has_note else None,
         week=_week_summary(ctx) if ctx.today.weekday() == 4 or not row["is_market_day"] else None, due_concepts=due)
 
 
@@ -285,6 +300,8 @@ async def complete_task(user_id: str, token: str | None, task_id: str, req: Comp
     task = next((t for t in row["tasks"] if t["id"] == task_id), None)
     if task is None:
         raise ApiError("unknown_task", f"No '{task_id}' block in today's session", 404)
+    if task_id in ("sprint", "pitch"):
+        raise ApiError("finish_it_first", "This block completes itself when you finish it.", 422)
     if task_id == "analysis":
         raise ApiError("use_analysis_endpoint", "Submit the analyst note to complete this block", 422)
     result: dict | None = None
@@ -319,8 +336,8 @@ def _fallback_note(target: Move, answers: dict[str, str]) -> tuple[list[PromptSc
 async def submit_analysis(user_id: str, token: str | None, req: AnalysisSubmit) -> AnalysisFeedback:
     ctx = _Ctx(user_id, token, req.level, _today(req.today))
     row = ctx.ensure_session()
-    if not row["is_market_day"]:
-        raise ApiError("no_analysis_today", "Analyst notes are for market days.", 422)
+    if not any(t["id"] == "analysis" for t in row["tasks"]):
+        raise ApiError("no_analysis_today", "There is no analyst note in today's session.", 422)
     answers = {k: (req.answers.get(k) or "").strip() for k in NOTE_PROMPT_IDS}
     short = [k for k, v in answers.items() if len(v) < 12]
     if short:

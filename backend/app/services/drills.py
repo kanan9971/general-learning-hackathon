@@ -112,6 +112,13 @@ def summary(user_id: str, token: str | None) -> DrillSummary:
         by_topic=sorted(_scores(totals), key=lambda t: t.correct / t.seen))
 
 
+def finished_since(user_id: str, token: str | None, since: str) -> dict | None:
+    """The latest counted sprint with at least one answer after `since` (for the interview day)."""
+    t0 = datetime.fromisoformat(since)
+    return next((r for r in _runs(user_id, token) if r["mode"] == "sprint" and r["answered"]
+                 and datetime.fromisoformat(str(r["finished_at"])) >= t0), None)
+
+
 def _scores(topics: dict[str, list[int]]) -> list[TopicScore]:
     return [TopicScore(topic=t, title=gen.TOPIC_TITLES[t], correct=c, seen=n)  # type: ignore[arg-type]
             for t, (c, n) in topics.items() if t in gen.TOPIC_TITLES and n]

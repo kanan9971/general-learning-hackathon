@@ -2434,7 +2434,7 @@
     "priced-in",
     "rate-expectations"
    ],
-   "min_level": "advanced"
+   "min_level": "beginner"
   },
   {
    "id": "crossasset",
@@ -2451,7 +2451,7 @@
     "risk-on-off",
     "market-regime"
    ],
-   "min_level": "advanced"
+   "min_level": "beginner"
   }
  ],
  "cycle_phases": [

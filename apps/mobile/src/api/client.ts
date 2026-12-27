@@ -107,6 +107,56 @@ export const startDrill = (body: { mode: DrillMode; level?: Level; topics?: stri
 export const finishDrill = (body: { drill_id: string; answers: (number | null)[] }) =>
   request<DrillResult>('/v1/drills/finish', body);
 
+// ---- Mock pitch ----
+export type PitchKind = 'long' | 'short' | 'macro';
+export type PitchStructure = {
+  kind: PitchKind;
+  instrument: string;
+  symbol: string | null;
+  direction: 'up' | 'down';
+  thesis: string;
+  catalyst: string;
+  priced_in: string;
+  entry: number;
+  target: number;
+  stop: number;
+  timeframe: string;
+  risks: string;
+  expression: string;
+};
+export type PitchStatus = 'questioning' | 'awaiting_score' | 'scored';
+export type Pitch = {
+  id: string;
+  status: PitchStatus;
+  structure: PitchStructure;
+  pitch: string;
+  turns: { angle: string; question: string; reply: string | null }[];
+  total_turns: number;
+  check: { ok: boolean; reward_to_risk: number | null; problem: string | null };
+  scorecard: {
+    score: number;
+    criteria: { id: string; title: string; score: number; comment: string }[];
+    strengths: string[];
+    gaps: string[];
+    drill_next: string;
+  } | null;
+  created_at: string;
+};
+export type PitchSetup = {
+  seconds: number;
+  reply_seconds: number;
+  instruments: Move[];
+  headlines: Headline[];
+  as_of: string | null;
+  data_mode: DataMode;
+  recent: { id: string; status: PitchStatus; kind: PitchKind; instrument: string; score: number | null; created_at: string }[];
+};
+export const getPitchSetup = () => request<PitchSetup>('/v1/pitches');
+export const getPitch = (id: string) => request<Pitch>(`/v1/pitches/${id}`);
+export const startPitch = (body: { structure: PitchStructure; pitch: string; level?: Level }) => request<Pitch>('/v1/pitches', body);
+export const replyToPitch = (id: string, body: { turn: number; reply: string }) => request<Pitch>(`/v1/pitches/${id}/reply`, body);
+export const resumePitch = (id: string) => request<Pitch>(`/v1/pitches/${id}/resume`, {});
+
 export const getFixture = <T>(name: string) => request<T>(`/v1/dev/fixtures/${name}`);
 
 // ---- RAG tutor ----
@@ -583,7 +633,7 @@ export const getPlacementNext = (history: { question_id: string; observed: Obser
   request<PlacementStep>('/v1/roadmap/placement/next', { history });
 
 // ---- Daily session + learning cycle ----
-export type TaskKind = 'brief' | 'focus' | 'analysis' | 'practice' | 'review' | 'recap';
+export type TaskKind = 'brief' | 'focus' | 'analysis' | 'practice' | 'review' | 'recap' | 'sprint' | 'pitch';
 export type Verdict = 'on_track' | 'slipping' | 'behind';
 
 export type DailyTask = {

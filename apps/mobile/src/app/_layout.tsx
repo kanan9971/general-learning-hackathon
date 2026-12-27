@@ -156,6 +156,7 @@ export default function RootLayout() {
         <Stack.Screen name="market/[section]" options={{ headerShown: true, title: 'Market' }} />
         <Stack.Screen name="interests" options={{ headerShown: true, title: 'Interests' }} />
         <Stack.Screen name="drill" options={{ headerShown: true, title: 'Maths drill' }} />
+        <Stack.Screen name="pitch" options={{ headerShown: true, title: 'Pitch a trade' }} />
         <Stack.Screen name="lab" options={{ headerShown: true, title: 'Market Lab' }} />
         <Stack.Screen name="daily/[task]" options={{ headerShown: true, title: 'Session' }} />
         <Stack.Screen name="profile" options={{ headerShown: true, title: 'Profile' }} />

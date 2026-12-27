@@ -34,6 +34,8 @@ const TITLES: Record<TaskKind, string> = {
   practice: 'Practice',
   review: 'Review',
   recap: 'Weekly recap',
+  sprint: 'Maths sprint',
+  pitch: 'Pitch a trade',
 };
 
 /** One page for every block of the daily session; the block id in the route picks the view. */

@@ -12,6 +12,9 @@ DAYS_PER_PHASE = 5
 MIN_PHASES = 4
 CORE_DONE = {"analysis", "practice"}  # the goal: a passing analyst note plus a practice set (no shortcut)
 WEEKEND_CORE = {"recap", "review"}
+INTERVIEW_CORE = {"sprint", "pitch"}
+INTERVIEW_NODE = "interview"
+INTERVIEW_THEME = "Interview day: numbers under pressure, then pitch a trade"
 RECAP_THEME = "Market closed: consolidate the week"
 PASS_SCORES = {"beginner": 45, "intermediate": 60, "advanced": 70}  # analyst note, out of 100
 THEMES = {
@@ -67,8 +70,21 @@ def focus_for(phase: dict, day_in_phase: int, roadmap: Roadmap) -> str:
 
 # ---------- the daily session ----------
 
-def build_tasks(market_day: bool, focus_title: str) -> list[DailyTask]:
-    if market_day:
+def is_interview_day(market_day: bool, day_in_phase: int) -> bool:
+    """The last goal day of every phase, so interview practice starts in week one at every level."""
+    return market_day and day_in_phase == DAYS_PER_PHASE - 1
+
+
+def build_tasks(market_day: bool, focus_title: str, interview: bool = False) -> list[DailyTask]:
+    if interview:
+        specs = [
+            ("brief", "Morning brief", "Skim today's map, then write your own read of the market before seeing the AI's.", 6),
+            ("sprint", "Maths sprint", "Two minutes of desk maths against the clock.", 3),
+            ("pitch", "Pitch a trade", "Your idea in 90 seconds, three pushbacks, then a scorecard.", 15),
+            ("practice", "Practice: what-ifs", "Five questions on today's market and your weak spots.", 8),
+            ("review", "Review and plan tomorrow", "Quick spaced review, then one thing to watch tomorrow.", 3),
+        ]
+    elif market_day:
         specs = [
             ("brief", "Morning brief", "Skim today's map, then write your own read of the market before seeing the AI's.", 6),
             ("focus", f"Focus: {focus_title}", "Today's topic, tied to what actually moved.", 8),
@@ -87,7 +103,8 @@ def build_tasks(market_day: bool, focus_title: str) -> list[DailyTask]:
 
 def goal_met(market_day: bool, tasks: list[DailyTask]) -> bool:
     done = {t.id for t in tasks if t.status == "done"}
-    return (CORE_DONE if market_day else WEEKEND_CORE) <= done
+    interview = any(t.id == "pitch" for t in tasks)
+    return (INTERVIEW_CORE if interview else CORE_DONE if market_day else WEEKEND_CORE) <= done
 
 
 def minutes_done(tasks: list[DailyTask]) -> int:

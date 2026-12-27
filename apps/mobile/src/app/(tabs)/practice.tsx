@@ -55,6 +55,7 @@ export default function PracticeScreen() {
       <SectionHeader title="Interview practice" />
       <Reveal index={1}>
         <TileGrid>
+          <HubTile wide tone="success" icon="mic-outline" title="Pitch me a trade" subtitle="90 seconds, three pushbacks, one scorecard" onPress={() => router.push('/pitch')} />
           <HubTile tone="info" icon="timer-outline" title="Maths sprint" subtitle="Two minutes of desk maths" onPress={() => router.push({ pathname: '/drill', params: { mode: 'sprint' } })} />
           <HubTile tone="accent" icon="calculator-outline" title="80 in 8" subtitle="A trading-firm style speed test" onPress={() => router.push({ pathname: '/drill', params: { mode: 'test' } })} />
         </TileGrid>

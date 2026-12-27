@@ -40,6 +40,11 @@ NUMBER_RX = re.compile(
     r"|\$\d[\d,]*(?:\.\d+)?",
     re.IGNORECASE,
 )
+# The same guard for numbers spelled out: "nine basis points", "one and a half percent".
+_WORD = ("one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
+         "eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred")
+SPELLED_RX = re.compile(rf"\b(?:{_WORD})(?:[\s-]+(?:and|a|half|quarter|point|{_WORD}))*[\s-]+(?:basis points?|bps?|percent(?:age points?)?)\b",
+                        re.IGNORECASE)
 
 
 def guide():
@@ -162,7 +167,7 @@ async def build_feed(user_id: str, interests: list[str], watch: list[str],
 # ---------- desk note (on demand; not on the feed path) ----------
 
 def strip_numbers(text: str) -> str:
-    return NUMBER_RX.sub("(see facts)", text)
+    return SPELLED_RX.sub("(see facts)", NUMBER_RX.sub("(see facts)", text))
 
 
 def _fact_row(m: Move) -> dict:

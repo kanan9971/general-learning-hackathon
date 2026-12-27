@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from .common import DataMode, Level
 from .markets import Headline, Move, SectionId
 
-TaskKind = Literal["brief", "focus", "analysis", "practice", "review", "recap"]
+TaskKind = Literal["brief", "focus", "analysis", "practice", "review", "recap", "sprint", "pitch"]
 TaskStatus = Literal["todo", "done"]
 Verdict = Literal["on_track", "slipping", "behind"]
 DayStatus = Literal["met", "partial", "missed", "today", "future", "rest"]

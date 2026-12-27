@@ -36,6 +36,8 @@ Feature freeze at H13. P0 = the "magic moment" loop in docs/PLAN.md §18.
 - Today's session / cycle (dev bypass; add `today=YYYY-MM-DD` to simulate other days): `curl 'localhost:8000/v1/daily/today?level=beginner'` · `curl 'localhost:8000/v1/daily/cycle?level=beginner'`
 - Personalised roadmap (dev bypass): `curl 'localhost:8000/v1/roadmap?level=intermediate'` · placement: `curl -X POST localhost:8000/v1/roadmap/placement/next -H 'content-type: application/json' -d '{"history":[]}'`
 - Maths drill (dev bypass): `curl -X POST localhost:8000/v1/drills -H 'content-type: application/json' -d '{"mode":"sprint","level":"beginner","topics":["dv01"]}'` (mark via `/v1/drills/finish`)
+- Mock pitch setup (dev bypass): `curl localhost:8000/v1/pitches` (start via `POST /v1/pitches`, answer via `/v1/pitches/{id}/reply`)
+- Check graders after changing a grading prompt (live model): `cd backend && .venv/bin/pytest tests/prompts -m prompts -o addopts=""`
 - What-if scenarios only: `curl -X POST localhost:8000/v1/markets/lab -H 'content-type: application/json' -d '{"level":"beginner","count":5,"kinds":["scenario"]}'`
 - Market Lab questions (dev bypass): `curl -X POST localhost:8000/v1/markets/lab -H 'content-type: application/json' -d '{"level":"beginner","count":6}'` (answers via `/v1/markets/lab/answer`)
 - Re-capture the golden demo day from live providers (real numbers only): `cd backend && .venv/bin/python -m app.market.capture --replace`

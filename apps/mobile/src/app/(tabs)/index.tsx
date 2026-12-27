@@ -25,7 +25,16 @@ import { useDaily } from '@/lib/daily';
 export default function TodayScreen() {
   const router = useRouter();
   const { today: t, error, loading, reload } = useDaily();
-  const open = (task: DailyTask) => router.push({ pathname: '/daily/[task]', params: { task: task.id } });
+  const open = (task: DailyTask) => {
+    if (task.id === 'pitch') return router.push('/pitch');
+    if (task.id === 'sprint') return router.push({ pathname: '/drill', params: { mode: 'sprint' } });
+    router.push({ pathname: '/daily/[task]', params: { task: task.id } });
+  };
+  const goal = !t?.is_market_day
+    ? 'goal: the recap and the review'
+    : t.tasks.some((x) => x.id === 'pitch')
+      ? 'goal: the maths sprint and the pitch'
+      : `goal: an analyst note scoring ${t.pass_score}+ and a practice set`;
   const next = t?.tasks.find((x) => x.status === 'todo');
   const donePct = t ? Math.round((t.minutes_done / Math.max(t.minutes_planned, 1)) * 100) : 0;
   // The session's own date (noon avoids a timezone shift), not the phone's: in Hong Kong it is usually yesterday's US close.
@@ -68,7 +77,7 @@ export default function TodayScreen() {
               <ProgressBar percent={donePct} color={OnDark.accent} trackColor={OnDark.track} />
               <ThemedText type="caption" style={{ color: OnDark.muted }}>
                 {t.minutes_done} of {t.minutes_planned} min ·{' '}
-                {t.is_market_day ? `goal: an analyst note scoring ${t.pass_score}+ and a practice set` : 'goal: the recap and the review'}
+                {goal}
               </ThemedText>
               {t.verdict !== 'on_track' ? (
                 <View style={styles.warn}>
