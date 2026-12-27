@@ -4,13 +4,6 @@ import { useFocusEffect } from 'expo-router';
 import { getDailyCycle, getDailyToday, type CycleStatus, type DailyToday } from '@/api/client';
 import { getPlan } from '@/lib/learner';
 
-/** The learner's own calendar date (YYYY-MM-DD). The server treats weekdays as market days. */
-export function localToday(): string {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
 /** Today's session, refreshed on focus so finishing a block elsewhere ticks it off here. */
 export function useDaily() {
   const [state, setState] = useState<{ today: DailyToday | null; error: string | null; loading: boolean }>({
@@ -21,7 +14,7 @@ export function useDaily() {
   const load = useCallback(async () => {
     try {
       const plan = await getPlan();
-      setState({ today: await getDailyToday(plan?.level, localToday()), error: null, loading: false });
+      setState({ today: await getDailyToday(plan?.level), error: null, loading: false });
     } catch (e) {
       setState((s) => ({ ...s, error: e instanceof Error ? e.message : 'Could not load today', loading: false }));
     }
@@ -40,7 +33,7 @@ export function useCycle() {
   const load = useCallback(async () => {
     try {
       const plan = await getPlan();
-      setCycle(await getDailyCycle(plan?.level, localToday()));
+      setCycle(await getDailyCycle(plan?.level));
     } catch {
       setCycle(null);
     }

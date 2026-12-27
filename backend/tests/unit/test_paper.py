@@ -33,11 +33,11 @@ def test_analysis_unlocks_on_the_next_us_session_not_24h():
     sat = datetime(2026, 9, 19, 20, 0, tzinfo=timezone.utc)
     mon = datetime(2026, 9, 21, 14, 0, tzinfo=timezone.utc)
     assert math.session_date(fri) == date(2026, 9, 18)
-    assert math.next_open(date(2026, 9, 18)) == date(2026, 9, 21)
+    assert math.next_trading_day(date(2026, 9, 18)) == date(2026, 9, 21)
     assert not math.analysis_ready(fri, sat)
     assert math.analysis_ready(fri, mon)
     # Thanksgiving 2026 is Thursday 26 Nov — next session is Friday 27.
-    assert math.next_open(date(2026, 11, 25)) == date(2026, 11, 27)
+    assert math.next_trading_day(date(2026, 11, 25)) == date(2026, 11, 27)
 
 
 def test_limit_and_stop_through():

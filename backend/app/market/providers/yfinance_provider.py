@@ -2,7 +2,7 @@
 It pulls in pandas, so it is NOT in requirements.txt (Vercel 250MB limit); on Vercel this
 provider silently reports nothing and the chain falls through to cache/golden."""
 import asyncio
-from datetime import timezone
+from datetime import date, timezone
 
 from .base import Candle, Quote
 
@@ -15,7 +15,7 @@ def available() -> bool:
     return True
 
 
-def _download(symbols: list[str]) -> dict[str, Quote]:
+def _download(symbols: list[str], until: date | None = None) -> dict[str, Quote]:
     import yfinance as yf
 
     df = yf.download(symbols, period="1mo", interval="1d", progress=False, group_by="ticker",
@@ -24,6 +24,8 @@ def _download(symbols: list[str]) -> dict[str, Quote]:
     for sym in symbols:
         try:
             closes = df[sym]["Close"].dropna()
+            if until is not None:
+                closes = closes[[ts.date() <= until for ts in closes.index]]
         except (KeyError, TypeError):
             continue
         if len(closes) < 2:
@@ -39,11 +41,11 @@ def _download(symbols: list[str]) -> dict[str, Quote]:
     return out
 
 
-async def fetch_quotes(symbols: list[str]) -> dict[str, Quote]:
+async def fetch_quotes(symbols: list[str], until: date | None = None) -> dict[str, Quote]:
     if not symbols or not available():
         return {}
     try:
-        return await asyncio.to_thread(_download, symbols)
+        return await asyncio.to_thread(_download, symbols, until)
     except Exception:  # noqa: BLE001 - a fallback provider must never break the snapshot
         return {}
 

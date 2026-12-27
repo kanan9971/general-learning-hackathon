@@ -32,13 +32,13 @@ from ..portfolio.paper_math import (
     limit_through,
     listed_strikes,
     next_monthly_expiry,
-    next_open,
     option_mark,
     options_allowed,
     session_date,
     starting_cash,
     stop_through,
 )
+from ..trading_calendar import next_trading_day
 from ..rag.context import build_news_context
 from ..schemas.ai import PaperAnalysisLLM
 from ..schemas.markets import Headline, Move
@@ -497,7 +497,7 @@ async def analyse(user_id: str, token: str | None) -> PaperAnalysisResponse:
     eligible = [f for f in fills if f.get("filled_at") and analysis_ready(_parse_ts(f["filled_at"]), now)]
     if fills and not eligible:
         oldest = min(_parse_ts(f["filled_at"]) for f in fills)
-        unlock = next_open(session_date(oldest)).isoformat()
+        unlock = next_trading_day(session_date(oldest)).isoformat()
         raise ApiError("analysis_too_soon", f"Analysis unlocks on the next US session ({unlock}).", 409)
     if not eligible:
         raise ApiError("analysis_too_soon", "No filled tickets are old enough yet.", 409)
@@ -767,7 +767,7 @@ async def _to_response(user_id: str, token: str | None, s: Settings, book: dict)
     unlock = None
     if filled and not analysis_available:
         oldest = min(_parse_ts(f.filled_at) for f in filled)
-        unlock = next_open(session_date(oldest)).isoformat()
+        unlock = next_trading_day(session_date(oldest)).isoformat()
     listed: list[ListedOption] = []
     if options_allowed(level):
         for und in OPTION_UNDERLYINGS:

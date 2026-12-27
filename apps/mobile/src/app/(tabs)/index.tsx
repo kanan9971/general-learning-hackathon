@@ -28,7 +28,9 @@ export default function TodayScreen() {
   const open = (task: DailyTask) => router.push({ pathname: '/daily/[task]', params: { task: task.id } });
   const next = t?.tasks.find((x) => x.status === 'todo');
   const donePct = t ? Math.round((t.minutes_done / Math.max(t.minutes_planned, 1)) * 100) : 0;
-  const date = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  // The session's own date (noon avoids a timezone shift), not the phone's: in Hong Kong it is usually yesterday's US close.
+  const day = t ? new Date(`${t.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) : '';
+  const date = t?.is_market_day ? `US session · ${day}` : day;
 
   return (
     <Screen title="Today" subtitle={date} right={<ProfileButton />} footer={<Disclaimer />}>
@@ -50,7 +52,7 @@ export default function TodayScreen() {
             <HeroCard tone={t.goal_met ? 'success' : 'primary'}>
               <View style={styles.between}>
                 <ThemedText type="kicker" style={{ color: OnDark.muted }}>
-                  {t.goal_met ? 'Day complete' : t.is_market_day ? "Today's session" : 'Weekend recap'}
+                  {t.goal_met ? 'Day complete' : t.is_market_day ? "Today's session" : 'Recap day'}
                 </ThemedText>
                 <View style={styles.streak}>
                   <Ionicons name="flame" size={12} color={t.streak ? OnDark.accent : OnDark.faint} />
@@ -66,7 +68,7 @@ export default function TodayScreen() {
               <ProgressBar percent={donePct} color={OnDark.accent} trackColor={OnDark.track} />
               <ThemedText type="caption" style={{ color: OnDark.muted }}>
                 {t.minutes_done} of {t.minutes_planned} min ·{' '}
-                {t.is_market_day ? 'goal: a passing analyst note and a practice set' : 'goal: the recap and the review'}
+                {t.is_market_day ? `goal: an analyst note scoring ${t.pass_score}+ and a practice set` : 'goal: the recap and the review'}
               </ThemedText>
               {t.verdict !== 'on_track' ? (
                 <View style={styles.warn}>

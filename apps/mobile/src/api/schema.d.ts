@@ -175,6 +175,330 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/markets/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Markets History
+         * @description OHLCV candles from Yahoo (golden day when DATA_MODE=demo). Numbers are never from the LLM.
+         */
+        get: operations["markets_history_v1_markets_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/markets/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Markets Feed */
+        get: operations["markets_feed_v1_markets_feed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/markets/sections/{section_id}/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain Section */
+        post: operations["explain_section_v1_markets_sections__section_id__explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/markets/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Market Overview
+         * @description AI summary of the whole market; every key point carries its evidence (fact_ids + headline ids).
+         */
+        post: operations["market_overview_v1_markets_overview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/markets/lab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lab Questions
+         * @description Understanding-check questions built from today's real data. Answers are not included.
+         */
+        post: operations["lab_questions_v1_markets_lab_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/markets/lab/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lab Answer */
+        post: operations["lab_answer_v1_markets_lab_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/roadmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Roadmap */
+        get: operations["get_roadmap_v1_roadmap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/roadmap/placement/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Placement Next
+         * @description Next placement question (or the result). Answers go through /v1/markets/lab/answer with placement=true.
+         */
+        post: operations["placement_next_v1_roadmap_placement_next_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/daily/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today */
+        get: operations["today_v1_daily_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/daily/tasks/{task_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Task */
+        post: operations["complete_task_v1_daily_tasks__task_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/daily/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit Analysis
+         * @description Grade the structured analyst note against today's real data; passing completes the block.
+         */
+        post: operations["submit_analysis_v1_daily_analysis_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/daily/cycle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cycle */
+        get: operations["cycle_v1_daily_cycle_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/daily/cycle/restart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restart
+         * @description Start a fresh cycle (e.g. after retaking placement). History and streaks are kept.
+         */
+        post: operations["restart_v1_daily_cycle_restart_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portfolio/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Book */
+        get: operations["get_book_v1_portfolio__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portfolio/fills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Fills */
+        get: operations["get_fills_v1_portfolio_fills_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portfolio/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Order */
+        post: operations["submit_order_v1_portfolio_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portfolio/orders/{fill_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Order */
+        post: operations["cancel_order_v1_portfolio_orders__fill_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/portfolio/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analysis */
+        post: operations["analysis_v1_portfolio_analysis_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dev/fixtures/{name}": {
         parameters: {
             query?: never;
@@ -196,6 +520,58 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AnalysisBrief
+         * @description The evidence pool the analyst note is written from (and graded against).
+         */
+        AnalysisBrief: {
+            target: components["schemas"]["Move"];
+            /** Related */
+            related: components["schemas"]["Move"][];
+            /** Headlines */
+            headlines: components["schemas"]["Headline"][];
+            /** Prompts */
+            prompts: components["schemas"]["NotePrompt"][];
+        };
+        /** AnalysisFeedback */
+        AnalysisFeedback: {
+            /** Score */
+            score: number;
+            /**
+             * Observed
+             * @enum {string}
+             */
+            observed: "correct" | "partial" | "incorrect";
+            /** Pass Score */
+            pass_score: number;
+            /** Passed */
+            passed: boolean;
+            /** Prompt Scores */
+            prompt_scores: components["schemas"]["PromptScore"][];
+            /** Strengths */
+            strengths: string[];
+            /** Gaps */
+            gaps: string[];
+            /** Model Note */
+            model_note: string;
+            /**
+             * Graded By
+             * @enum {string}
+             */
+            graded_by: "llm" | "fallback";
+            today: components["schemas"]["DailyToday"];
+        };
+        /** AnalysisSubmit */
+        AnalysisSubmit: {
+            /** Level */
+            level?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Today */
+            today?: string | null;
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+        };
         /** AnswerFeedback */
         AnswerFeedback: {
             /**
@@ -216,6 +592,99 @@ export interface components {
             /** Review Concept Ids */
             review_concept_ids?: string[];
         };
+        /** Attribution */
+        Attribution: {
+            /** Portfolio Return Pct */
+            portfolio_return_pct: number;
+            /** Contributions */
+            contributions: components["schemas"]["Contribution"][];
+            /** Sectors */
+            sectors: {
+                [key: string]: number;
+            };
+        };
+        /** CalendarDay */
+        CalendarDay: {
+            /** Date */
+            date: string;
+            /** Weekday */
+            weekday: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "met" | "partial" | "missed" | "today" | "future" | "rest";
+            /**
+             * Minutes
+             * @default 0
+             */
+            minutes: number;
+        };
+        /**
+         * ChartCandle
+         * @description One OHLCV bar. `t` is the bar open in UTC. Numbers come from Yahoo (or the golden capture).
+         */
+        ChartCandle: {
+            /** T */
+            t: string;
+            /** Open */
+            open: number;
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+            /** Close */
+            close: number;
+            /** Volume */
+            volume: number;
+        };
+        /** ChartHistory */
+        ChartHistory: {
+            /** Symbol */
+            symbol: string;
+            /**
+             * Timeframe
+             * @enum {string}
+             */
+            timeframe: "15m" | "1h" | "4h" | "5d" | "1M" | "1Y" | "YTD" | "ALL";
+            /** Interval */
+            interval: string;
+            /** Range */
+            range: string;
+            /** Label */
+            label: string;
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "yahoo" | "golden";
+            /** Candles */
+            candles: components["schemas"]["ChartCandle"][];
+            /** Note */
+            note?: string | null;
+        };
+        /** CompleteTaskRequest */
+        CompleteTaskRequest: {
+            /** Level */
+            level?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Today */
+            today?: string | null;
+            /** Call */
+            call?: string | null;
+            /** Watch */
+            watch?: string | null;
+            /** Answered */
+            answered?: number | null;
+            /** Correct */
+            correct?: number | null;
+        };
         /** ConceptUpdate */
         ConceptUpdate: {
             /** Concept Id */
@@ -232,6 +701,156 @@ export interface components {
             /** Next Review At */
             next_review_at: string;
         };
+        /** Contribution */
+        Contribution: {
+            /** Symbol */
+            symbol: string;
+            /** Weight */
+            weight: number;
+            /** Return Pct */
+            return_pct: number;
+            /** Contribution Pct */
+            contribution_pct: number;
+        };
+        /** CycleStatus */
+        CycleStatus: {
+            /** Started On */
+            started_on: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Completed Days */
+            completed_days: number;
+            /** Total Days */
+            total_days: number;
+            /** Day Number */
+            day_number: number;
+            /** Phase Index */
+            phase_index: number;
+            /** Phase Title */
+            phase_title: string;
+            /** Focus Node Id */
+            focus_node_id: string;
+            /** Streak */
+            streak: number;
+            /** Best Streak */
+            best_streak: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "on_track" | "slipping" | "behind";
+            /** Behind By */
+            behind_by: number;
+            /** Week Minutes */
+            week_minutes: number;
+            /** Complete */
+            complete: boolean;
+            /** Phases */
+            phases: components["schemas"]["PhaseProgress"][];
+            /** Calendar */
+            calendar: components["schemas"]["CalendarDay"][];
+        };
+        /** DailyTask */
+        DailyTask: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "brief" | "focus" | "analysis" | "practice" | "review" | "recap";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brief" | "focus" | "analysis" | "practice" | "review" | "recap";
+            /** Title */
+            title: string;
+            /** Blurb */
+            blurb: string;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Status
+             * @default todo
+             * @enum {string}
+             */
+            status: "todo" | "done";
+            /** Result */
+            result?: {
+                [key: string]: unknown;
+            } | null;
+            /** Done At */
+            done_at?: string | null;
+        };
+        /** DailyToday */
+        DailyToday: {
+            /** Date */
+            date: string;
+            /** Weekday */
+            weekday: string;
+            /** Is Market Day */
+            is_market_day: boolean;
+            /** Theme */
+            theme: string;
+            /** Day Number */
+            day_number: number;
+            /** Total Goal Days */
+            total_goal_days: number;
+            phase: components["schemas"]["PhaseInfo"];
+            /** Focus Node Id */
+            focus_node_id: string;
+            /** Focus Title */
+            focus_title: string;
+            /** Focus Section Id */
+            focus_section_id?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
+            /** Tasks */
+            tasks: components["schemas"]["DailyTask"][];
+            /** Minutes Planned */
+            minutes_planned: number;
+            /** Minutes Done */
+            minutes_done: number;
+            /** Goal Met */
+            goal_met: boolean;
+            /** Streak */
+            streak: number;
+            /** Best Streak */
+            best_streak: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "on_track" | "slipping" | "behind";
+            /** Behind By */
+            behind_by: number;
+            /** Cycle Complete */
+            cycle_complete: boolean;
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            /** Pass Score */
+            pass_score: number;
+            /** Top Moves */
+            top_moves: components["schemas"]["Move"][];
+            analysis?: components["schemas"]["AnalysisBrief"] | null;
+            week?: components["schemas"]["WeekSummary"] | null;
+            /** Due Concepts */
+            due_concepts?: string[];
+        };
+        /** DeskView */
+        DeskView: {
+            /** Strategy */
+            strategy: string;
+            /** Rationale */
+            rationale: string;
+            /** Risk */
+            risk: string;
+        };
         /** EndSessionResponse */
         EndSessionResponse: {
             session: components["schemas"]["QuizSession"];
@@ -244,10 +863,137 @@ export interface components {
             /** Weak Concept Ids */
             weak_concept_ids: string[];
         };
+        /** Evidence */
+        Evidence: {
+            /** Fact Ids */
+            fact_ids?: string[];
+            /** Headline Ids */
+            headline_ids?: string[];
+        };
+        /** ExplainDriver */
+        ExplainDriver: {
+            /** Explanation */
+            explanation: string;
+            /** Fact Ids */
+            fact_ids?: string[];
+            /** Headline Ids */
+            headline_ids?: string[];
+        };
+        /** ExplainSectionRequest */
+        ExplainSectionRequest: {
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Watch */
+            watch?: string[];
+        };
+        /** ExplainSectionResponse */
+        ExplainSectionResponse: {
+            /**
+             * Section Id
+             * @enum {string}
+             */
+            section_id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            explanation: components["schemas"]["SectionExplanation"];
+            /** Moves */
+            moves: components["schemas"]["Move"][];
+            /** Headlines */
+            headlines: components["schemas"]["Headline"][];
+            /**
+             * Generated By
+             * @enum {string}
+             */
+            generated_by: "llm" | "fallback";
+        };
+        /** GuideDriver */
+        GuideDriver: {
+            /** Name */
+            name: string;
+            /** Why */
+            why: string;
+        };
+        /**
+         * GuideRule
+         * @description A rule of thumb: the intuition a trader carries, and when it breaks.
+         */
+        GuideRule: {
+            /** When */
+            when: string;
+            /** Then */
+            then: string;
+            /** Why */
+            why: string;
+            /** Exception */
+            exception: string;
+        };
+        /** GuideStep */
+        GuideStep: {
+            /** From */
+            from_: string;
+            /** To */
+            to: string;
+            /** Why */
+            why: string;
+        };
+        /**
+         * GuideStrategy
+         * @description An educational trade archetype: how desks express a view. Never a recommendation.
+         */
+        GuideStrategy: {
+            /** Name */
+            name: string;
+            /** Idea */
+            idea: string;
+            /** How Expressed */
+            how_expressed: string;
+            /** What Breaks It */
+            what_breaks_it: string;
+            /** Concept Ids */
+            concept_ids?: string[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Headline */
+        Headline: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+            /** Url */
+            url: string;
+            /** Publisher */
+            publisher: string;
+            /** Published At */
+            published_at?: string | null;
+            /** Sections */
+            sections?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk")[];
+            /** Tickers */
+            tickers?: string[];
+            /** Concept Ids */
+            concept_ids?: string[];
+            /**
+             * Is Official
+             * @default false
+             */
+            is_official: boolean;
         };
         /** Health */
         Health: {
@@ -267,6 +1013,23 @@ export interface components {
             checks: {
                 [key: string]: boolean;
             };
+        };
+        /** InterestOption */
+        InterestOption: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "macro" | "micro" | "company" | "portfolio" | "foundations";
+            /** Title */
+            title: string;
+            /** Tagline */
+            tagline: string;
         };
         /** KbSearchRequest */
         KbSearchRequest: {
@@ -290,6 +1053,208 @@ export interface components {
              * @default 5
              */
             k: number;
+        };
+        /** LabAnswerRequest */
+        LabAnswerRequest: {
+            /** Question Id */
+            question_id: string;
+            /**
+             * Placement
+             * @default false
+             */
+            placement: boolean;
+            /** Answer */
+            answer: string | string[] | {
+                [key: string]: string;
+            };
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Section */
+            section?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
+            /** Watch */
+            watch?: string[];
+        };
+        /** LabFeedback */
+        LabFeedback: {
+            /** Question Id */
+            question_id: string;
+            /** Correct */
+            correct: boolean;
+            /**
+             * Observed
+             * @enum {string}
+             */
+            observed: "correct" | "partial" | "incorrect";
+            /** Score */
+            score: number;
+            /** Explanation */
+            explanation: string;
+            /** Strengths */
+            strengths?: string[];
+            /** Gaps */
+            gaps?: string[];
+            reveal: components["schemas"]["LabReveal"];
+            /** Mastery */
+            mastery?: components["schemas"]["LabMastery"][];
+            /**
+             * Graded By
+             * @enum {string}
+             */
+            graded_by: "rule" | "llm" | "fallback";
+            /** Concept Ids */
+            concept_ids?: string[];
+        };
+        /** LabMastery */
+        LabMastery: {
+            /** Concept Id */
+            concept_id: string;
+            /** Mastery Before */
+            mastery_before: number;
+            /** Mastery After */
+            mastery_after: number;
+        };
+        /** LabOption */
+        LabOption: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** LabPart */
+        LabPart: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+        };
+        /** LabPartResult */
+        LabPartResult: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Expected
+             * @enum {string}
+             */
+            expected: "up" | "down" | "flat";
+            /** Picked */
+            picked?: string | null;
+            /** Correct */
+            correct: boolean;
+            /** Why */
+            why: string;
+            /** Fact Id */
+            fact_id?: string | null;
+        };
+        /** LabQuestion */
+        LabQuestion: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "predict" | "driver" | "chain" | "explain" | "scenario";
+            /**
+             * Section Id
+             * @enum {string}
+             */
+            section_id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /** Title */
+            title?: string | null;
+            /** Prompt */
+            prompt: string;
+            /** Context */
+            context?: string | null;
+            /** Facts */
+            facts?: components["schemas"]["Move"][];
+            /** Options */
+            options?: components["schemas"]["LabOption"][];
+            /** Items */
+            items?: components["schemas"]["LabOption"][];
+            /** Parts */
+            parts?: components["schemas"]["LabPart"][];
+            /** Hint */
+            hint?: string | null;
+            /** Word Range */
+            word_range?: [
+                number,
+                number
+            ] | null;
+            /** Concept Ids */
+            concept_ids?: string[];
+            /**
+             * Difficulty
+             * @default 1
+             */
+            difficulty: number;
+            /**
+             * Surprise
+             * @default false
+             */
+            surprise: boolean;
+        };
+        /** LabRequest */
+        LabRequest: {
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Kinds */
+            kinds?: ("predict" | "driver" | "chain" | "explain" | "scenario")[] | null;
+            /** Section */
+            section?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
+            /** Interests */
+            interests?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk")[];
+            /** Watch */
+            watch?: string[];
+            /**
+             * Count
+             * @default 6
+             */
+            count: number;
+        };
+        /** LabReveal */
+        LabReveal: {
+            /** Facts */
+            facts?: components["schemas"]["Move"][];
+            /** Facts Note */
+            facts_note?: string | null;
+            /** Parts */
+            parts?: components["schemas"]["LabPartResult"][];
+            /** Chain */
+            chain?: components["schemas"]["GuideStep"][];
+            /** Shock */
+            shock?: string | null;
+            /** Textbook */
+            textbook?: string | null;
+            /** Followed */
+            followed?: boolean | null;
+            /** Exception */
+            exception?: string | null;
+            /** Correct Order */
+            correct_order?: string[];
+            /** Model Answer */
+            model_answer?: string | null;
+        };
+        /** LabSet */
+        LabSet: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            /** Questions */
+            questions: components["schemas"]["LabQuestion"][];
         };
         /** LearnConcept */
         LearnConcept: {
@@ -371,6 +1336,95 @@ export interface components {
             /** Source Ids */
             source_ids: string[];
         };
+        /** ListedOption */
+        ListedOption: {
+            /** Underlying */
+            underlying: string;
+            /**
+             * Right
+             * @enum {string}
+             */
+            right: "call" | "put";
+            /** Strike */
+            strike: number;
+            /** Expiry */
+            expiry: string;
+            /** Mark */
+            mark: number;
+        };
+        /** MarketOverview */
+        MarketOverview: {
+            /** Headline */
+            headline: string;
+            /** Summary */
+            summary: string;
+            /** Key Points */
+            key_points: components["schemas"]["OverviewPoint"][];
+            /** Connections */
+            connections: components["schemas"]["OverviewLink"][];
+            /** Desk Views */
+            desk_views: components["schemas"]["OverviewDeskView"][];
+            /** Watch Next */
+            watch_next: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** Confidence Reason */
+            confidence_reason: string;
+            /** Concept Ids */
+            concept_ids: string[];
+        };
+        /** MarketSection */
+        MarketSection: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "macro" | "micro" | "company" | "portfolio" | "foundations";
+            /** Title */
+            title: string;
+            /** Tagline */
+            tagline: string;
+            /** Pinned */
+            pinned: boolean;
+            /** Moves */
+            moves: components["schemas"]["Move"][];
+            /** Headlines */
+            headlines: components["schemas"]["Headline"][];
+            guide: components["schemas"]["SectionGuide"];
+            attribution?: components["schemas"]["Attribution"] | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** MarketsFeed */
+        MarketsFeed: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            /** Generated At */
+            generated_at: string;
+            providers: components["schemas"]["ProvidersStatus"];
+            primer: components["schemas"]["Primer"];
+            /** Top Moves */
+            top_moves: components["schemas"]["Move"][];
+            /** Sections */
+            sections: components["schemas"]["MarketSection"][];
+            /** Interest Options */
+            interest_options: components["schemas"]["InterestOption"][];
+            /** Portfolio Source */
+            portfolio_source: string;
+        };
         /** MasteryDelta */
         MasteryDelta: {
             /** Concept Id */
@@ -391,6 +1445,569 @@ export interface components {
             id: string;
             /** Text */
             text: string;
+        };
+        /**
+         * Move
+         * @description One instrument's latest level and change. `fact_id` is what LLM output may reference.
+         */
+        Move: {
+            /** Fact Id */
+            fact_id: string;
+            /** Symbol */
+            symbol: string;
+            /** Label */
+            label: string;
+            /**
+             * Section
+             * @enum {string}
+             */
+            section: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /** Asset Class */
+            asset_class: string;
+            /** Level */
+            level: number;
+            /** Level Unit */
+            level_unit: string;
+            /** Change */
+            change: number;
+            /**
+             * Change Unit
+             * @enum {string}
+             */
+            change_unit: "%" | "bp";
+            /** Change 5D */
+            change_5d?: number | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "yahoo" | "treasury" | "golden";
+            /** As Of */
+            as_of: string;
+            /**
+             * Unusual
+             * @default false
+             */
+            unusual: boolean;
+            /**
+             * Score
+             * @default 0
+             */
+            score: number;
+        };
+        /** NotePrompt */
+        NotePrompt: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Hint */
+            hint: string;
+        };
+        /** OverviewDeskView */
+        OverviewDeskView: {
+            /** Desk */
+            desk: string;
+            /** Strategy */
+            strategy: string;
+            /** Rationale */
+            rationale: string;
+            /** Risk */
+            risk: string;
+            /** Fact Ids */
+            fact_ids?: string[];
+        };
+        /** OverviewLink */
+        OverviewLink: {
+            /** From */
+            from_: string;
+            /** To */
+            to: string;
+            /** Why */
+            why: string;
+            /** Fact Ids */
+            fact_ids?: string[];
+        };
+        /** OverviewPoint */
+        OverviewPoint: {
+            /**
+             * Section Id
+             * @enum {string}
+             */
+            section_id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /** Point */
+            point: string;
+            /** Explanation */
+            explanation: string;
+            evidence: components["schemas"]["Evidence"];
+            /** Supported */
+            supported: boolean;
+        };
+        /** OverviewRequest */
+        OverviewRequest: {
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Interests */
+            interests?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk")[];
+            /** Watch */
+            watch?: string[];
+        };
+        /** OverviewResponse */
+        OverviewResponse: {
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Data Mode
+             * @enum {string}
+             */
+            data_mode: "live" | "cache" | "demo";
+            overview: components["schemas"]["MarketOverview"];
+            /** Moves */
+            moves: components["schemas"]["Move"][];
+            /** Headlines */
+            headlines: components["schemas"]["Headline"][];
+            /**
+             * Generated By
+             * @enum {string}
+             */
+            generated_by: "llm" | "fallback";
+            /** Generated At */
+            generated_at: string;
+        };
+        /** PaperAnalysis */
+        PaperAnalysis: {
+            /** Headline */
+            headline: string;
+            /** Summary */
+            summary: string;
+            /** Points */
+            points: components["schemas"]["PaperAnalysisPoint"][];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** Confidence Reason */
+            confidence_reason: string;
+            /**
+             * Concept Ids
+             * @default []
+             */
+            concept_ids: string[];
+            /**
+             * Status
+             * @default ok
+             * @enum {string}
+             */
+            status: "ok" | "fallback";
+        };
+        /** PaperAnalysisEvidence */
+        PaperAnalysisEvidence: {
+            /** Fact Id */
+            fact_id: string;
+            /** Symbol */
+            symbol: string;
+            /** Label */
+            label: string;
+            /** Change */
+            change: number;
+            /** Change Unit */
+            change_unit: string;
+            /** Return Since Fill */
+            return_since_fill?: number | null;
+            /** Fill Price */
+            fill_price?: number | null;
+            /** Last */
+            last?: number | null;
+        };
+        /** PaperAnalysisHeadline */
+        PaperAnalysisHeadline: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /** Publisher */
+            publisher: string;
+        };
+        /** PaperAnalysisPoint */
+        PaperAnalysisPoint: {
+            /** Symbol */
+            symbol: string;
+            /** Point */
+            point: string;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Fact Ids
+             * @default []
+             */
+            fact_ids: string[];
+            /**
+             * Headline Ids
+             * @default []
+             */
+            headline_ids: string[];
+            /**
+             * Supported
+             * @default true
+             */
+            supported: boolean;
+        };
+        /** PaperAnalysisResponse */
+        PaperAnalysisResponse: {
+            /** As Of */
+            as_of: string | null;
+            /** Data Mode */
+            data_mode: string;
+            /** Unlocks On */
+            unlocks_on?: string | null;
+            /** Eligible Fill Ids */
+            eligible_fill_ids: string[];
+            /** Facts */
+            facts: components["schemas"]["PaperAnalysisEvidence"][];
+            /** Headlines */
+            headlines: components["schemas"]["PaperAnalysisHeadline"][];
+            analysis: components["schemas"]["PaperAnalysis"];
+            /** Prompt Version */
+            prompt_version: string;
+        };
+        /** PaperBookResponse */
+        PaperBookResponse: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Cash Usd */
+            cash_usd: number;
+            /** Starting Cash */
+            starting_cash: number;
+            /** Equity Value */
+            equity_value: number;
+            /** Nav */
+            nav: number;
+            /** Data Mode */
+            data_mode: string;
+            /** As Of */
+            as_of: string | null;
+            /**
+             * Source
+             * @constant
+             */
+            source: "paper";
+            attribution?: components["schemas"]["Attribution"] | null;
+            /** Lots */
+            lots: components["schemas"]["PaperLot"][];
+            /** Fills */
+            fills: components["schemas"]["PaperFill"][];
+            /** Whitelist */
+            whitelist: components["schemas"]["PaperWhitelistItem"][];
+            /** Allowed Sides */
+            allowed_sides: ("buy" | "sell" | "short" | "cover")[];
+            /** Allowed Ticket Kinds */
+            allowed_ticket_kinds: ("market" | "limit" | "stop")[];
+            /** Options Allowed */
+            options_allowed: boolean;
+            /**
+             * Custom Tickers Allowed
+             * @default false
+             */
+            custom_tickers_allowed: boolean;
+            /** Option Underlyings */
+            option_underlyings: string[];
+            /**
+             * Listed Options
+             * @default []
+             */
+            listed_options: components["schemas"]["ListedOption"][];
+            /**
+             * Analysis Available
+             * @default false
+             */
+            analysis_available: boolean;
+            /** Analysis Unlocks On */
+            analysis_unlocks_on?: string | null;
+            /**
+             * Educational
+             * @default Paper classroom. Simulated fills only. Not a live brokerage.
+             */
+            educational: string;
+        };
+        /** PaperFill */
+        PaperFill: {
+            /** Id */
+            id: string;
+            /** Symbol */
+            symbol: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "buy" | "sell" | "short" | "cover";
+            /** Quantity */
+            quantity: number;
+            /** Fill Price */
+            fill_price?: number | null;
+            /** Notional */
+            notional?: number | null;
+            /**
+             * Ticket Kind
+             * @enum {string}
+             */
+            ticket_kind: "market" | "limit" | "stop";
+            /** Limit Price */
+            limit_price?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "filled" | "working" | "cancelled";
+            /**
+             * Instrument Kind
+             * @default equity
+             * @enum {string}
+             */
+            instrument_kind: "equity" | "option";
+            /** Option Right */
+            option_right?: ("call" | "put") | null;
+            /** Option Strike */
+            option_strike?: number | null;
+            /** Option Expiry */
+            option_expiry?: string | null;
+            /** Fact Id */
+            fact_id?: string | null;
+            /** As Of Date */
+            as_of_date?: string | null;
+            /** Filled At */
+            filled_at: string;
+            /**
+             * Analysis Ready
+             * @default false
+             */
+            analysis_ready: boolean;
+        };
+        /** PaperFillsResponse */
+        PaperFillsResponse: {
+            /** Fills */
+            fills: components["schemas"]["PaperFill"][];
+        };
+        /** PaperLot */
+        PaperLot: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "equity" | "option";
+            /** Symbol */
+            symbol: string;
+            /** Quantity */
+            quantity: number;
+            /** Cost Basis */
+            cost_basis: number;
+            /** Market Price */
+            market_price?: number | null;
+            /** Market Value */
+            market_value?: number | null;
+            /** Unrealized Pct */
+            unrealized_pct?: number | null;
+            /** Option Right */
+            option_right?: ("call" | "put") | null;
+            /** Option Strike */
+            option_strike?: number | null;
+            /** Option Expiry */
+            option_expiry?: string | null;
+        };
+        /** PaperTicketRequest */
+        PaperTicketRequest: {
+            /** Symbol */
+            symbol: string;
+            /**
+             * Side
+             * @enum {string}
+             */
+            side: "buy" | "sell" | "short" | "cover";
+            /** Quantity */
+            quantity: number;
+            /**
+             * Ticket Kind
+             * @default market
+             * @enum {string}
+             */
+            ticket_kind: "market" | "limit" | "stop";
+            /** Limit Price */
+            limit_price?: number | null;
+            /**
+             * Instrument Kind
+             * @default equity
+             * @enum {string}
+             */
+            instrument_kind: "equity" | "option";
+            /** Option Right */
+            option_right?: ("call" | "put") | null;
+            /** Option Strike */
+            option_strike?: number | null;
+            /** Option Expiry */
+            option_expiry?: string | null;
+            /** Level */
+            level?: ("beginner" | "intermediate" | "advanced") | null;
+        };
+        /** PaperTicketResponse */
+        PaperTicketResponse: {
+            fill: components["schemas"]["PaperFill"];
+            book: components["schemas"]["PaperBookResponse"];
+        };
+        /** PaperWhitelistItem */
+        PaperWhitelistItem: {
+            /** Symbol */
+            symbol: string;
+            /** Name */
+            name: string;
+            /** Sector */
+            sector: string;
+        };
+        /** PhaseInfo */
+        PhaseInfo: {
+            /** Index */
+            index: number;
+            /** Title */
+            title: string;
+            /** Theme */
+            theme: string;
+            /** Topics */
+            topics: components["schemas"]["PhaseTopic"][];
+        };
+        /** PhaseProgress */
+        PhaseProgress: {
+            /** Index */
+            index: number;
+            /** Title */
+            title: string;
+            /** Theme */
+            theme: string;
+            /** Topics */
+            topics: string[];
+            /** Days Done */
+            days_done: number;
+            /** Days Total */
+            days_total: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "current" | "upcoming";
+        };
+        /** PhaseTopic */
+        PhaseTopic: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Section Id */
+            section_id?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
+        };
+        /** PlacementAnswered */
+        PlacementAnswered: {
+            /** Question Id */
+            question_id: string;
+            /**
+             * Observed
+             * @enum {string}
+             */
+            observed: "correct" | "partial" | "incorrect";
+        };
+        /** PlacementRequest */
+        PlacementRequest: {
+            /** History */
+            history?: components["schemas"]["PlacementAnswered"][];
+        };
+        /** PlacementStep */
+        PlacementStep: {
+            /** Done */
+            done: boolean;
+            /** Index */
+            index: number;
+            /** Total */
+            total: number;
+            question?: components["schemas"]["LabQuestion"] | null;
+            /** Level */
+            level?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Percent */
+            percent?: number | null;
+            /** Topics */
+            topics?: components["schemas"]["PlacementTopic"][];
+            /** Focus Concept Ids */
+            focus_concept_ids?: string[];
+        };
+        /** PlacementTopic */
+        PlacementTopic: {
+            /**
+             * Section Id
+             * @enum {string}
+             */
+            section_id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /** Title */
+            title: string;
+            /**
+             * Observed
+             * @enum {string}
+             */
+            observed: "correct" | "partial" | "incorrect";
+            /** Difficulty */
+            difficulty: number;
+        };
+        /** Primer */
+        Primer: {
+            /** Title */
+            title: string;
+            /** Intro */
+            intro: string;
+            /** Steps */
+            steps: components["schemas"]["GuideStep"][];
+        };
+        /** PromptScore */
+        PromptScore: {
+            /** Prompt Id */
+            prompt_id: string;
+            /** Score */
+            score: number;
+            /** Comment */
+            comment: string;
+        };
+        /** ProvidersStatus */
+        ProvidersStatus: {
+            /**
+             * Prices
+             * @enum {string}
+             */
+            prices: "ok" | "partial" | "failed" | "skipped";
+            /**
+             * Treasury
+             * @enum {string}
+             */
+            treasury: "ok" | "partial" | "failed" | "skipped";
+            /**
+             * Fed News
+             * @enum {string}
+             */
+            fed_news: "ok" | "partial" | "failed" | "skipped";
+            /**
+             * Wsj News
+             * @enum {string}
+             */
+            wsj_news: "ok" | "partial" | "failed" | "skipped";
+            /**
+             * Ticker News
+             * @enum {string}
+             */
+            ticker_news: "ok" | "partial" | "failed" | "skipped";
         };
         /** QuizPreferences */
         QuizPreferences: {
@@ -517,6 +2134,78 @@ export interface components {
             /** Sufficient */
             sufficient: boolean;
         };
+        /** Roadmap */
+        Roadmap: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Track */
+            track: string;
+            /** Rationale */
+            rationale: string;
+            /** Needs Placement */
+            needs_placement: boolean;
+            /** Next Id */
+            next_id: string | null;
+            /** Mastered Count */
+            mastered_count: number;
+            /** Total Count */
+            total_count: number;
+            /** Nodes */
+            nodes: components["schemas"]["RoadmapNode"][];
+        };
+        /** RoadmapNode */
+        RoadmapNode: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Tagline */
+            tagline: string;
+            /** Tier */
+            tier: number;
+            /** Order */
+            order: number;
+            /** Requires */
+            requires: string[];
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "section" | "connect" | "lab_explain" | "lab_scenario";
+            /** Section Id */
+            section_id?: ("macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk") | null;
+            /** Concept Ids */
+            concept_ids: string[];
+            /** Progress */
+            progress: number;
+            /** Coverage */
+            coverage: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "not_started" | "in_progress" | "priority" | "mastered";
+            /**
+             * Recommended
+             * @default false
+             */
+            recommended: boolean;
+            /**
+             * Collapsed
+             * @default false
+             */
+            collapsed: boolean;
+            /**
+             * Test Out
+             * @default false
+             */
+            test_out: boolean;
+            /** Hint */
+            hint?: string | null;
+        };
         /** SearchHit */
         SearchHit: {
             /** Chunk Id */
@@ -537,6 +2226,74 @@ export interface components {
             difficulty: number | null;
             /** Content Type */
             content_type: string | null;
+        };
+        /** SectionExplanation */
+        SectionExplanation: {
+            /** Summary */
+            summary: string;
+            /** Drivers */
+            drivers: components["schemas"]["ExplainDriver"][];
+            /** Chain */
+            chain: components["schemas"]["GuideStep"][];
+            /** Desk Views */
+            desk_views: components["schemas"]["DeskView"][];
+            /** Watch Next */
+            watch_next: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** Confidence Reason */
+            confidence_reason: string;
+            /** Concept Ids */
+            concept_ids: string[];
+        };
+        /** SectionGuide */
+        SectionGuide: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "macro" | "micro" | "company" | "portfolio" | "foundations";
+            /** Title */
+            title: string;
+            /** Tagline */
+            tagline: string;
+            /** Desk */
+            desk: string;
+            /** How It Works */
+            how_it_works: string[];
+            /** Key Drivers */
+            key_drivers: components["schemas"]["GuideDriver"][];
+            /** Transmission */
+            transmission: components["schemas"]["GuideStep"][];
+            /** Strategies */
+            strategies: components["schemas"]["GuideStrategy"][];
+            /** Watch */
+            watch: string[];
+            /** Glossary */
+            glossary?: {
+                [key: string]: string;
+            };
+            /** Concept Ids */
+            concept_ids: string[];
+            /**
+             * Mental Model
+             * @default
+             */
+            mental_model: string;
+            /** Rules */
+            rules?: components["schemas"]["GuideRule"][];
+            /** Mistakes */
+            mistakes?: string[];
+            /** Interview */
+            interview?: string[];
         };
         /** SourceRef */
         SourceRef: {
@@ -694,6 +2451,19 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WeekSummary */
+        WeekSummary: {
+            /** Days Met */
+            days_met: number;
+            /** Market Days */
+            market_days: number;
+            /** Notes Written */
+            notes_written: number;
+            /** Avg Note Score */
+            avg_note_score: number | null;
+            /** Minutes */
+            minutes: number;
         };
     };
     responses: never;
@@ -1049,6 +2819,632 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LearnProgress"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markets_history_v1_markets_history_get: {
+        parameters: {
+            query: {
+                /** @description Yahoo ticker, e.g. AAPL */
+                symbol: string;
+                timeframe?: "15m" | "1h" | "4h" | "5d" | "1M" | "1Y" | "YTD" | "ALL";
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChartHistory"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markets_feed_v1_markets_feed_get: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated section ids to pin first */
+                interests?: string | null;
+                /** @description Comma-separated tickers for company analysis */
+                watch?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketsFeed"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_section_v1_markets_sections__section_id__explain_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                section_id: "macro" | "rates" | "fx" | "commodities" | "equities" | "sectors" | "companies" | "portfolio" | "desk" | "valuation" | "risk";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExplainSectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainSectionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    market_overview_v1_markets_overview_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_questions_v1_markets_lab_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabSet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lab_answer_v1_markets_lab_answer_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabAnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabFeedback"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_roadmap_v1_roadmap_get: {
+        parameters: {
+            query?: {
+                /** @description Override the learner's level (e.g. from the placement plan) */
+                level?: ("beginner" | "intermediate" | "advanced") | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roadmap"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    placement_next_v1_roadmap_placement_next_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacementRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementStep"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    today_v1_daily_today_get: {
+        parameters: {
+            query?: {
+                /** @description Learner level (from the placement plan) */
+                level?: ("beginner" | "intermediate" | "advanced") | null;
+                /** @description Override today's date, YYYY-MM-DD (tests, timezones) */
+                today?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyToday"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_task_v1_daily_tasks__task_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompleteTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyToday"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_analysis_v1_daily_analysis_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalysisSubmit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisFeedback"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cycle_v1_daily_cycle_get: {
+        parameters: {
+            query?: {
+                /** @description Learner level (from the placement plan) */
+                level?: ("beginner" | "intermediate" | "advanced") | null;
+                /** @description Override today's date, YYYY-MM-DD (tests, timezones) */
+                today?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CycleStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restart_v1_daily_cycle_restart_post: {
+        parameters: {
+            query?: {
+                /** @description Learner level (from the placement plan) */
+                level?: ("beginner" | "intermediate" | "advanced") | null;
+                /** @description Override today's date, YYYY-MM-DD (tests, timezones) */
+                today?: string | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CycleStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_book_v1_portfolio__get: {
+        parameters: {
+            query?: {
+                /** @description Placement level; sets gates on create or when the saved level changes. Does not top up cash. */
+                level?: ("beginner" | "intermediate" | "advanced") | null;
+            };
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperBookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fills_v1_portfolio_fills_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperFillsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_order_v1_portfolio_orders_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaperTicketRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperTicketResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_order_v1_portfolio_orders__fill_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path: {
+                fill_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperBookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    analysis_v1_portfolio_analysis_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaperAnalysisResponse"];
                 };
             };
             /** @description Validation Error */

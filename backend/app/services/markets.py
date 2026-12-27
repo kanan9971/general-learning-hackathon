@@ -3,7 +3,7 @@
 import asyncio
 import re
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from ..broker import get_portfolio_source
 from ..config import get_settings
@@ -104,14 +104,16 @@ def _section_headlines(section_id: str, items: list[Headline], tickers: set[str]
     return picked[:HEADLINES_PER_SECTION]
 
 
-async def build_feed(user_id: str, interests: list[str], watch: list[str]) -> MarketsFeed:
+async def build_feed(user_id: str, interests: list[str], watch: list[str],
+                     session: date | None = None) -> MarketsFeed:
+    """`session` pins prices to that day's close (the daily session); None means latest (the Markets feed)."""
     holdings = get_portfolio_source(user_id).positions(user_id)
     held = [p.symbol for p in holdings]
     companies = list(dict.fromkeys(clean_tickers(watch) + DEFAULT_COMPANIES))[:MAX_COMPANIES]
     symbols = [i.symbol for i in INSTRUMENTS] + companies + held
 
     snap, (items, news_status, news_golden) = await asyncio.gather(
-        get_snapshot(symbols), _headlines(list(dict.fromkeys(companies[:4] + held))),
+        get_snapshot(symbols, session), _headlines(list(dict.fromkeys(companies[:4] + held))),
     )
     by_sym = {m.symbol: m for m in snap.moves}
 

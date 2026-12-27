@@ -29,9 +29,9 @@ A profile button on every tab opens level, interests and "retake placement".
 
 A **cycle** is built from your placement result: eight phases (big picture → rates & desk → dollar & commodities → stocks & risk → sectors → companies → your book → capstone) × five goal days. If you already know a phase's topics, it is skipped.
 
-Each day's goal is a **passing analyst note plus a practice set**, and there is no shortcut past it. The note is five prompts (what moved / your evidence / the chain / who else this hits / what would prove you wrong) about a move the server picks, graded 0–100 against the day's real facts and headlines. It passes at 45; below that you revise and resubmit. If the LLM is down, the attempt counts for effort but never touches mastery.
+Each day's goal is a **passing analyst note plus a practice set**, and there is no shortcut past it. The note is five prompts (what moved / your evidence / the chain / who else this hits / what would prove you wrong) about a move the server picks, graded 0–100 against the day's real facts and headlines. It passes at 45, 60 or 70 (beginner, intermediate, advanced); below that you revise and resubmit. If the LLM is down, the attempt counts for effort but never touches mastery.
 
-Miss a day and the cycle **stretches** — it never resets. Streaks count consecutive market days, so weekends can't break one.
+Miss a day and the cycle **stretches** — it never resets. Streaks count consecutive US trading days, so weekends and holidays can't break one. The server picks the session (the latest completed US close), so it is right in any timezone.
 
 ## What's real and what isn't
 
@@ -114,7 +114,7 @@ After changing any backend schema, regenerate the TS types: `scripts/gen_types.s
 ### Tests
 
 ```bash
-cd backend && .venv/bin/pytest          # 111 offline tests; live-API tests are deselected
+cd backend && .venv/bin/pytest          # offline tests; live-API tests are deselected
 .venv/bin/pytest -m rag                 # live: retrieval eval against Supabase + embeddings
 .venv/bin/pytest -m prompts             # live: prompt schema + score-ordering checks
 .venv/bin/python ../evals/run_evals.py  # full RAG eval report

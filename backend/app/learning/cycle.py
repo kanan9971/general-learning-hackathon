@@ -6,25 +6,28 @@ from datetime import date, timedelta
 from ..schemas.daily import CalendarDay, DailyTask, PhaseProgress, Verdict
 from ..schemas.markets import CyclePhaseDef, RoadmapNodeDef
 from ..schemas.roadmap import Roadmap
+from ..trading_calendar import is_trading_day
 
 DAYS_PER_PHASE = 5
 MIN_PHASES = 4
 CORE_DONE = {"analysis", "practice"}  # the goal: a passing analyst note plus a practice set (no shortcut)
 WEEKEND_CORE = {"recap", "review"}
+RECAP_THEME = "Market closed: consolidate the week"
+PASS_SCORES = {"beginner": 45, "intermediate": 60, "advanced": 70}  # analyst note, out of 100
 THEMES = {
-    0: "Week ahead: what is on the calendar and what is priced in?",
+    0: "Start of the week: what set the tone, and what is still ahead?",
     1: "Deep dive: trace today's biggest move end to end",
     2: "Deep dive: cross-asset check, who else moved?",
     3: "Deep dive: challenge the obvious explanation",
     4: "Weekly wrap: what changed this week and why?",
-    5: "Weekend recap: consolidate the week",
-    6: "Weekend recap: consolidate the week",
 }
 SLIPPING_AFTER, BEHIND_AFTER = 2, 4  # missed goal days before today
 
+is_market_day = is_trading_day
 
-def is_market_day(d: date) -> bool:
-    return d.weekday() < 5
+
+def theme_for(d: date) -> str:
+    return THEMES[d.weekday()] if is_market_day(d) else RECAP_THEME
 
 
 # ---------- the cycle ----------

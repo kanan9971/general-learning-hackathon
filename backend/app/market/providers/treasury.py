@@ -59,7 +59,7 @@ async def fetch_curve(user_agent: str, today: date | None = None) -> dict[str, Q
             try:
                 r = await c.get(CSV_URL.format(year=year), params={**params, "field_tdr_date_value": str(year)})
                 if r.status_code == 200:
-                    rows += parse_curve_csv(r.text)
+                    rows += [x for x in parse_curve_csv(r.text) if x[0] <= today]
             except httpx.HTTPError:
                 pass
             if len(rows) >= 6:

@@ -3,7 +3,7 @@ Yahoo throttles some networks and cloud IPs (HTTP 429); callers fall back to cac
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import httpx
 
@@ -27,15 +27,18 @@ def _num(arr: list, i: int) -> float | None:
         return None
 
 
-def parse_chart(symbol: str, payload: dict) -> Quote | None:
-    """Last close vs previous close (and ~5 sessions back) from a range=1mo, interval=1d chart."""
+def parse_chart(symbol: str, payload: dict, until: date | None = None) -> Quote | None:
+    """Last close vs previous close (and ~5 sessions back) from a range=1mo, interval=1d chart.
+    `until` ignores bars after that exchange-local date."""
     try:
         result = payload["chart"]["result"][0]
         stamps = result.get("timestamp") or []
         closes = result["indicators"]["quote"][0].get("close") or []
     except (KeyError, IndexError, TypeError):
         return None
-    points = [(t, c) for t, c in zip(stamps, closes) if c is not None]
+    offset = timedelta(seconds=(result.get("meta") or {}).get("gmtoffset") or 0)
+    points = [(t, c) for t, c in zip(stamps, closes) if c is not None
+              and (until is None or (datetime.fromtimestamp(t, tz=timezone.utc) + offset).date() <= until)]
     if len(points) < 2:
         return None
     last_t, last = points[-1]
@@ -79,7 +82,7 @@ def parse_ohlc(payload: dict) -> list[Candle]:
     return out
 
 
-async def fetch_quotes(symbols: list[str], user_agent: str) -> dict[str, Quote]:
+async def fetch_quotes(symbols: list[str], user_agent: str, until: date | None = None) -> dict[str, Quote]:
     sem = asyncio.Semaphore(MAX_CONCURRENCY)
     headers = {"User-Agent": user_agent, "Accept": "application/json"}
 
@@ -89,7 +92,7 @@ async def fetch_quotes(symbols: list[str], user_agent: str) -> dict[str, Quote]:
                 r = await client.get(CHART_URL.format(symbol=sym), params={"range": "1mo", "interval": "1d"})
                 if r.status_code != 200:
                     return None
-                return parse_chart(sym, r.json())
+                return parse_chart(sym, r.json(), until)
             except (httpx.HTTPError, ValueError):
                 return None
 
