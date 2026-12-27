@@ -52,6 +52,14 @@ export default function PracticeScreen() {
         </HeroCard>
       </Reveal>
 
+      <SectionHeader title="Interview practice" />
+      <Reveal index={1}>
+        <TileGrid>
+          <HubTile tone="info" icon="timer-outline" title="Maths sprint" subtitle="Two minutes of desk maths" onPress={() => router.push({ pathname: '/drill', params: { mode: 'sprint' } })} />
+          <HubTile tone="accent" icon="calculator-outline" title="80 in 8" subtitle="A trading-firm style speed test" onPress={() => router.push({ pathname: '/drill', params: { mode: 'test' } })} />
+        </TileGrid>
+      </Reveal>
+
       <SectionHeader title="Focus on" />
       <Reveal index={1}>
         <TileGrid>

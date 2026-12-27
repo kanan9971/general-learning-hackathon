@@ -536,6 +536,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/drills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Summary
+         * @description Best scores, recent runs and accuracy by topic.
+         */
+        get: operations["summary_v1_drills_get"];
+        put?: never;
+        /**
+         * Start
+         * @description The clock starts now. All questions come at once so no answer waits on the network.
+         */
+        post: operations["start_v1_drills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/drills/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish */
+        post: operations["finish_v1_drills_finish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dev/fixtures/{name}": {
         parameters: {
             query?: never;
@@ -895,6 +936,120 @@ export interface components {
             /** Risk */
             risk: string;
         };
+        /** Drill */
+        Drill: {
+            /** Drill Id */
+            drill_id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "sprint" | "test";
+            /** Seconds */
+            seconds: number;
+            /** Questions */
+            questions: components["schemas"]["DrillPrompt"][];
+        };
+        /** DrillItem */
+        DrillItem: {
+            /** Prompt */
+            prompt: string;
+            /** Unit */
+            unit: string;
+            /** Given */
+            given: number | null;
+            /** Answer */
+            answer: number;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "correct" | "wrong" | "skipped";
+            /** Solution */
+            solution: string;
+        };
+        /** DrillPrompt */
+        DrillPrompt: {
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "arithmetic" | "percent_bp" | "duration" | "dv01" | "carry" | "fx" | "options" | "probability";
+            /** Prompt */
+            prompt: string;
+            /** Unit */
+            unit: string;
+        };
+        /** DrillResult */
+        DrillResult: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "sprint" | "test";
+            /** Correct */
+            correct: number;
+            /** Answered */
+            answered: number;
+            /** Seen */
+            seen: number;
+            /** Seconds */
+            seconds: number;
+            /** Counted */
+            counted: boolean;
+            /** Is Best */
+            is_best: boolean;
+            /** By Topic */
+            by_topic: components["schemas"]["TopicScore"][];
+            /** Items */
+            items: components["schemas"]["DrillItem"][];
+        };
+        /** DrillRun */
+        DrillRun: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "sprint" | "test";
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Correct */
+            correct: number;
+            /** Answered */
+            answered: number;
+            /** Seen */
+            seen: number;
+            /** Seconds */
+            seconds: number;
+            /** Finished At */
+            finished_at: string;
+        };
+        /** DrillSummary */
+        DrillSummary: {
+            /** Topics */
+            topics: components["schemas"]["DrillTopicOption"][];
+            /** Best */
+            best: {
+                [key: string]: number | null;
+            };
+            /** Recent */
+            recent: components["schemas"]["DrillRun"][];
+            /** By Topic */
+            by_topic: components["schemas"]["TopicScore"][];
+        };
+        /** DrillTopicOption */
+        DrillTopicOption: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "arithmetic" | "percent_bp" | "duration" | "dv01" | "carry" | "fx" | "options" | "probability";
+            /** Title */
+            title: string;
+        };
         /** EndSessionResponse */
         EndSessionResponse: {
             session: components["schemas"]["QuizSession"];
@@ -958,6 +1113,13 @@ export interface components {
              * @enum {string}
              */
             generated_by: "llm" | "fallback";
+        };
+        /** FinishDrillRequest */
+        FinishDrillRequest: {
+            /** Drill Id */
+            drill_id: string;
+            /** Answers */
+            answers: (number | null)[];
         };
         /** GuideDriver */
         GuideDriver: {
@@ -2436,6 +2598,22 @@ export interface components {
             /** Published At */
             published_at?: string | null;
         };
+        /** StartDrillRequest */
+        StartDrillRequest: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "sprint" | "test";
+            /**
+             * Level
+             * @default beginner
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Topics */
+            topics?: ("arithmetic" | "percent_bp" | "duration" | "dv01" | "carry" | "fx" | "options" | "probability")[];
+        };
         /** StartSessionRequest */
         StartSessionRequest: {
             /** Formats */
@@ -2510,6 +2688,20 @@ export interface components {
             level: "beginner" | "intermediate" | "advanced";
             /** Summary */
             summary?: string | null;
+        };
+        /** TopicScore */
+        TopicScore: {
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "arithmetic" | "percent_bp" | "duration" | "dv01" | "carry" | "fx" | "options" | "probability";
+            /** Title */
+            title: string;
+            /** Correct */
+            correct: number;
+            /** Seen */
+            seen: number;
         };
         /** TutorLessonRequest */
         TutorLessonRequest: {
@@ -3614,6 +3806,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaperAnalysisResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_v1_drills_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_v1_drills_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartDrillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drill"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_v1_drills_finish_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishDrillRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DrillResult"];
                 };
             };
             /** @description Validation Error */
